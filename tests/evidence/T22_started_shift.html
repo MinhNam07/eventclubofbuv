@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My bookings | EC Events</title>
+</head>
+<body>
+<nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php" aria-current="page">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member Four)</a></nav>
+<hr>
+<main>
+<h1>My bookings</h1>
+<p role="status"><strong>No booking found to cancel.</strong></p><table border="1" cellpadding="6">
+  <tr><th>Event</th><th>Shift</th><th>Where</th><th>Cancellation</th></tr>
+    <tr>
+    <td>Welcome Fair Crew</td>
+    <td>Mon 7 Dec 2026, 16:33–18:33</td>
+    <td>Main Hall</td>
+    <td>
+              Shift has started; it can no longer be cancelled.
+          </td>
+  </tr>
+    <tr>
+    <td>Charity Run Marshals</td>
+    <td>Sat 13 Mar 2027, 06:30–11:30</td>
+    <td>Sports Field</td>
+    <td>
+              <a href="cancel.php?event_id=2&amp;shift_id=3" aria-label="Withdraw from Charity Run Marshals, 06:30–11:30">Withdraw</a><br>
+        <small>Withdraw before 21:00 on 12 Mar 2027          to avoid a late cancellation.</small>
+          </td>
+  </tr>
+  </table>
+
+</main>
+</body>
+</html>

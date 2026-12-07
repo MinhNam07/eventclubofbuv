@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Withdraw | EC Events</title>
+</head>
+<body>
+<nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member Four)</a></nav>
+<hr>
+<main>
+<h1>Withdraw</h1>
+<p>
+  <strong>Welcome Fair Crew</strong><br>
+  Sat 6 Mar 2027, 08:00–17:00</p>
+<form method="post" action="cancel.php">
+  <input type="hidden" name="csrf" value="b9e26d8a195ed5a5fa0dd9e03fbcfe63698c28b4f22d641ccdedb5792ab0065b">  <input type="hidden" name="event_id" value="1">
+  <fieldset>
+    <legend>Shifts to withdraw from</legend>
+              <p>
+      <input type="checkbox" id="w-1" name="shift_ids[]" value="1" checked>
+      <label for="w-1">08:00–12:00</label><br>
+      <small>
+              Withdraw before 21:00 on 5 Mar 2027 to avoid a late cancellation.
+            </small>
+    </p>
+              <p>
+      <input type="checkbox" id="w-2" name="shift_ids[]" value="2" checked>
+      <label for="w-2">12:00–17:00</label><br>
+      <small>
+              Withdraw before 21:00 on 5 Mar 2027 to avoid a late cancellation.
+            </small>
+    </p>
+      </fieldset>
+  <p>
+    <label for="reason">Reason for withdrawing (required)</label><br>
+    <textarea id="reason" name="reason" rows="4" cols="50" maxlength="255" required></textarea>
+  </p>
+  <p><button type="submit">Confirm withdrawal</button></p>
+</form>
+<p><a href="events.php">Keep my shifts</a></p>
+
+</main>
+</body>
+</html>

@@ -3,25 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My bookings | EC Events</title>
+<title>Available events | EC Events</title>
 </head>
 <body>
-<nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php" aria-current="page">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member One)</a></nav>
+<nav aria-label="Main"><a href="events.php" aria-current="page">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member One)</a></nav>
 <hr>
 <main>
-<h1>My bookings</h1>
-<p role="status"><strong>Booking cancelled.</strong></p><table border="1" cellpadding="6">
-  <tr><th>Event</th><th>When</th><th>Where</th><th>Cancellation</th></tr>
-    <tr>
-    <td>Photography Workshop Helpers</td>
-    <td>Sat 20 Mar 2027, 19:00–21:00</td>
-    <td>Room B201</td>
-    <td>
-              <a href="cancel.php?event_id=4" aria-label="Cancel booking: Photography Workshop Helpers">Cancel</a><br>
-        <small>Cancel before 21:00 on 19 Mar 2027          to avoid a late cancellation.</small>
-          </td>
-  </tr>
-  </table>
+<h1>Available events</h1>
+<p role="status"><strong>Withdrawn from 1 shift.</strong></p><section>
+  <h2>Year-End Gala Setup</h2>
+  <p>
+    <strong>When:</strong> Sat 3 Apr 2027, 14:00–20:00<br>
+    <strong>Where:</strong> Rooftop<br>
+    <strong>6 shift places left</strong>
+  </p>
+  <p>Decorate the venue, arrange tables and test sound and lighting before the Year-End Gala.</p>
+      <p><a href="event.php?id=5">View details</a></p>
+  </section>
+<hr>
+<section>
+  <h2>Photography Workshop Helpers</h2>
+  <p>
+    <strong>When:</strong> Sat 20 Mar 2027, 19:00–21:00<br>
+    <strong>Where:</strong> Room B201<br>
+    <strong>7 shift places left</strong>
+  </p>
+  <p>Prepare equipment and support the guest photographer during the evening workshop.</p>
+      <p><strong>Registered · 1 shift</strong></p>
+    <p>
+      <a href="event.php?id=4" aria-label="View details: Photography Workshop Helpers">View details</a> |
+      <a href="cancel.php?event_id=4" aria-label="Withdraw from Photography Workshop Helpers">Withdraw</a>
+    </p>
+  </section>
+<hr>
+<section>
+  <h2>Spring Concert Ushers</h2>
+  <p>
+    <strong>When:</strong> Sat 20 Mar 2027, 18:00–22:00<br>
+    <strong>Where:</strong> Auditorium<br>
+    <strong>1 place left</strong>
+  </p>
+  <p>Check tickets, show guests to their seats and help with crowd flow at the Spring Concert.</p>
+      <p><a href="event.php?id=3">View details</a></p>
+  </section>
+<hr>
+<section>
+  <h2>Welcome Fair Crew</h2>
+  <p>
+    <strong>When:</strong> Sat 6 Mar 2027, 08:00–17:00<br>
+    <strong>Where:</strong> Main Hall<br>
+    <strong>7 shift places left</strong>
+  </p>
+  <p>Help set up club stalls, greet new students and hand out leaflets at the Welcome Fair.</p>
+      <p><a href="event.php?id=1">View details</a></p>
+  </section>
+<hr>
 
 </main>
 </body>

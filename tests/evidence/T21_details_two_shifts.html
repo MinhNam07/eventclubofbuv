@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome Fair Crew | EC Events</title>
+</head>
+<body>
+<nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member Four)</a></nav>
+<hr>
+<main>
+<h1>Welcome Fair Crew</h1>
+<p>
+  <strong>When:</strong> Sat 6 Mar 2027, 08:00–17:00<br>
+  <strong>Where:</strong> Main Hall</p>
+<form method="post" action="book.php">
+  <fieldset>
+    <legend>Choose your shifts</legend>
+    <div>
+      <input type="checkbox" id="shift-1" name="shift_ids[]" value="1">
+      <label for="shift-1">08:00–12:00 — 4 places left</label>
+    </div>
+    <div>
+      <input type="checkbox" id="shift-2" name="shift_ids[]" value="2">
+      <label for="shift-2">12:00–17:00 — 5 places left</label>
+    </div>
+  </fieldset>
+  <input type="hidden" name="event_id" value="1">
+  <input type="hidden" name="csrf" value="b9e26d8a195ed5a5fa0dd9e03fbcfe63698c28b4f22d641ccdedb5792ab0065b">  <button type="submit">Register for selected shifts</button>
+</form>
+<p>Help set up club stalls, greet new students and hand out leaflets at the Welcome Fair.</p>
+<p><a href="events.php">Back to events</a></p>
+
+</main>
+</body>
+</html>

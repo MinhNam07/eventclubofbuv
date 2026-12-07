@@ -13,7 +13,7 @@ Installation (about 5 minutes)
    /Applications/XAMPP/htdocs; MAMP: /Applications/MAMP/htdocs).
 2. Start Apache and MySQL.
 3. Open http://localhost/phpmyadmin -> Import -> choose database.sql -> Go.
-   This creates the database "ec_events" with 3 tables and the demo data.
+   This creates the database "ec_events" with 4 tables (users, events, shifts, bookings) and the demo data.
    (Warning: the script drops and recreates "ec_events" if it already exists.)
 4. Check config.php:
      XAMPP: DB_USER 'root', DB_PASS '',     DB_PORT 3306 (default)
@@ -31,9 +31,9 @@ Every account uses the password:  Demo@2026
 The Student ID is used as the username.
 
   Student ID  Name               Existing booking
-  DEMO001     Demo Member One    Spring Concert Ushers
-  DEMO002     Demo Member Two    Spring Concert Ushers
-  DEMO003     Demo Member Three  Welcome Fair Crew
+  DEMO001     Demo Member One    Spring Concert Ushers (18:00–22:00)
+  DEMO002     Demo Member Two    Spring Concert Ushers (18:00–22:00)
+  DEMO003     Demo Member Three  Welcome Fair Crew (08:00–12:00)
   DEMO004     Demo Member Four   none
   DEMO005     Demo Member Five   none (cancelled Spring Concert Ushers)
   DEMO006     Demo Member Six    none
@@ -49,10 +49,11 @@ Files
   auth.php         redirects to login.php if not logged in
   login.php        log in with Student ID + password
   logout.php       log out
-  events.php       upcoming events with places left, Sign up button
-  book.php         clash warning + booking transaction
+  events.php       upcoming events with places left, View details / Registered + Withdraw
+  event.php        event details, choose shifts, Register button
+  book.php         clash warning + all-or-nothing shift booking
   my_bookings.php  member's confirmed bookings, Cancel link
-  cancel.php       cancel with a required reason (late flag after 21:00 the day before)
+  cancel.php       withdraw from chosen shifts with a required reason (late flag after 21:00 the day before)
   database.sql     schema + demo data
 
 Online demo

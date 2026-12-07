@@ -3,26 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cancel booking | EC Events</title>
+<title>Withdraw | EC Events</title>
 </head>
 <body>
 <nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member Three)</a></nav>
 <hr>
 <main>
-<h1>Cancel booking</h1>
+<h1>Withdraw</h1>
 <p id="reason-error" role="alert"><strong>The reason must be 255 characters or fewer.</strong></p><p>
   <strong>Welcome Fair Crew</strong><br>
   Sat 6 Mar 2027, 08:00–17:00</p>
-  <p id="deadline-note">Cancelling before 21:00 on 5 Mar 2027 is not counted as late.</p>
 <form method="post" action="cancel.php">
-  <input type="hidden" name="csrf" value="541d3a06e895a45f9f56abf46daceddaf3c92032ef3fecd55affd7198c543d18">  <input type="hidden" name="event_id" value="1">
+  <input type="hidden" name="csrf" value="719c3bc0a3c95d27ec61e571a74e36275244cfaaa7c1809867c0350df13f9fa4">  <input type="hidden" name="event_id" value="1">
+  <fieldset>
+    <legend>Shifts to withdraw from</legend>
+              <p>
+      <input type="checkbox" id="w-1" name="shift_ids[]" value="1" checked>
+      <label for="w-1">08:00–12:00</label><br>
+      <small>
+              Withdraw before 21:00 on 5 Mar 2027 to avoid a late cancellation.
+            </small>
+    </p>
+      </fieldset>
   <p>
-    <label for="reason">Reason for cancelling (required)</label><br>
-    <textarea id="reason" name="reason" rows="4" cols="50" maxlength="255" required aria-describedby="reason-error deadline-note" aria-invalid="true">&lt;script&gt;alert(1)&lt;/script&gt;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</textarea>
+    <label for="reason">Reason for withdrawing (required)</label><br>
+    <textarea id="reason" name="reason" rows="4" cols="50" maxlength="255" required aria-describedby="reason-error" aria-invalid="true">&lt;script&gt;alert(1)&lt;/script&gt;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</textarea>
   </p>
-  <p><button type="submit">Confirm cancellation</button></p>
+  <p><button type="submit">Confirm withdrawal</button></p>
 </form>
-<p><a href="my_bookings.php">Keep my booking</a></p>
+<p><a href="events.php">Keep my shifts</a></p>
 
 </main>
 </body>

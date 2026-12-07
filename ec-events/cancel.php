@@ -27,6 +27,7 @@ if (!$held) {
 $first = reset($held);
 
 $error   = '';
+$reason_invalid = false;   // only the reason errors mark the textarea invalid
 $reason  = '';
 $ticked  = array_keys($held);   // GET: everything ticked, or only the shift_id from My bookings
 
@@ -46,8 +47,10 @@ if ($is_post) {
         $error = 'Please choose at least one shift to withdraw from.';
     } elseif ($reason === '') {
         $error = 'Please give a reason for withdrawing.';
+        $reason_invalid = true;
     } elseif (mb_strlen($reason) > 255) {
         $error = 'The reason must be 255 characters or fewer.';
+        $reason_invalid = true;
     } else {
         $late  = 0;
         try {
@@ -69,10 +72,8 @@ if ($is_post) {
         }
 
         $n   = count($ticked);
-        $msg = 'Withdrawn from ' . $n . ($n === 1 ? ' shift.' : ' shifts.');
-        if ($late > 0) {
-            $msg .= ' (' . $late . ' recorded as late)';
-        }
+        $msg = 'Withdrawn from ' . $n . ($n === 1 ? ' shift' : ' shifts');
+        $msg .= $late > 0 ? ' (' . $late . ' recorded as late).' : '.';
         flash($msg);
         redirect('events.php');
     }
@@ -85,7 +86,7 @@ if ($is_post) {
 
 page_header('Withdraw');
 if ($error !== '') {
-    show_error($error, 'reason-error');
+    show_error($error, $reason_invalid ? 'reason-error' : 'form-error');
 }
 ?>
 <p>
@@ -114,7 +115,7 @@ if ($error !== '') {
   </fieldset>
   <p>
     <label for="reason">Reason for withdrawing (required)</label><br>
-    <textarea id="reason" name="reason" rows="4" cols="50" maxlength="255" required<?= $error !== '' ? ' aria-describedby="reason-error" aria-invalid="true"' : '' ?>><?= e($reason) ?></textarea>
+    <textarea id="reason" name="reason" rows="4" cols="50" maxlength="255" required<?= $reason_invalid ? ' aria-describedby="reason-error" aria-invalid="true"' : '' ?>><?= e($reason) ?></textarea>
   </p>
   <p><button type="submit">Confirm withdrawal</button></p>
 </form>

@@ -3,34 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My bookings | EC Events</title>
+<title>Photography Workshop Helpers | EC Events</title>
 </head>
 <body>
-<nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php" aria-current="page">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member One)</a></nav>
+<nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member One)</a></nav>
 <hr>
 <main>
-<h1>My bookings</h1>
-<p role="status"><strong>Booking confirmed: Photography Workshop Helpers</strong></p><table border="1" cellpadding="6">
-  <tr><th>Event</th><th>When</th><th>Where</th><th>Cancellation</th></tr>
-    <tr>
-    <td>Spring Concert Ushers</td>
-    <td>Sat 20 Mar 2027, 18:00–22:00</td>
-    <td>Auditorium</td>
-    <td>
-              <a href="cancel.php?event_id=3" aria-label="Cancel booking: Spring Concert Ushers">Cancel</a><br>
-        <small>Cancel before 21:00 on 19 Mar 2027          to avoid a late cancellation.</small>
-          </td>
-  </tr>
-    <tr>
-    <td>Photography Workshop Helpers</td>
-    <td>Sat 20 Mar 2027, 19:00–21:00</td>
-    <td>Room B201</td>
-    <td>
-              <a href="cancel.php?event_id=4" aria-label="Cancel booking: Photography Workshop Helpers">Cancel</a><br>
-        <small>Cancel before 21:00 on 19 Mar 2027          to avoid a late cancellation.</small>
-          </td>
-  </tr>
-  </table>
+<h1>Photography Workshop Helpers</h1>
+<p role="status"><strong>You&#039;re registered for: 19:00–20:00</strong></p><p>
+  <strong>When:</strong> Sat 20 Mar 2027, 19:00–21:00<br>
+  <strong>Where:</strong> Room B201</p>
+<p>You're registered for: 19:00–20:00</p>
+<form method="post" action="book.php">
+  <fieldset>
+    <legend>Choose your shifts</legend>
+    <div>
+      19:00–20:00 — Registered
+    </div>
+    <div>
+      <input type="checkbox" id="shift-6" name="shift_ids[]" value="6">
+      <label for="shift-6">20:00–21:00 — 4 places left</label>
+    </div>
+  </fieldset>
+  <input type="hidden" name="event_id" value="4">
+  <input type="hidden" name="csrf" value="c2403e3ece054a3c75ef7eea70481d0c1ebc4a63f6f0833d801133e6fc3b127d">  <button type="submit">Register for selected shifts</button>
+</form>
+<p>Prepare equipment and support the guest photographer during the evening workshop.</p>
+<p><a href="events.php">Back to events</a> | <a href="cancel.php?event_id=4">Withdraw</a></p>
 
 </main>
 </body>

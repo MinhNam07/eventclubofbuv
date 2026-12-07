@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Year-End Gala Setup | EC Events</title>
+</head>
+<body>
+<nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member Six)</a></nav>
+<hr>
+<main>
+<h1>Year-End Gala Setup</h1>
+<p role="status"><strong>Sorry, 17:00–20:00 just became full. Nothing was booked. Please check your choice and try again.</strong></p><p>
+  <strong>When:</strong> Sat 3 Apr 2027, 14:00–20:00<br>
+  <strong>Where:</strong> Rooftop</p>
+<form method="post" action="book.php">
+  <fieldset>
+    <legend>Choose your shifts</legend>
+    <div>
+      <input type="checkbox" id="shift-7" name="shift_ids[]" value="7" checked>
+      <label for="shift-7">14:00–17:00 — 3 places left</label>
+    </div>
+    <div>
+      <input type="checkbox" id="shift-8" name="shift_ids[]" value="8" disabled>
+      <label for="shift-8">17:00–20:00 — Full</label>
+    </div>
+  </fieldset>
+  <input type="hidden" name="event_id" value="5">
+  <input type="hidden" name="csrf" value="2628fdf701e84a10fa680747efda15dfcaf5f52a0b309444e9a1f6f410b052c7">  <button type="submit">Register for selected shifts</button>
+</form>
+<p>Decorate the venue, arrange tables and test sound and lighting before the Year-End Gala.</p>
+<p><a href="events.php">Back to events</a></p>
+
+</main>
+</body>
+</html>

@@ -10,18 +10,18 @@
 <hr>
 <main>
 <h1>Time clash</h1>
-<p><strong>Photography Workshop Helpers</strong> (Sat 20 Mar 2027, 19:00–21:00)
-   overlaps with an event you are already booked on:</p>
+<p>Some of the shifts you chose overlap with shifts you are already registered for:</p>
 <ul>
-      <li>Spring Concert Ushers: Sat 20 Mar 2027, 18:00–22:00</li>
+      <li>Photography Workshop Helpers 19:00–20:00        overlaps Spring Concert Ushers: Sat 20 Mar 2027, 18:00–22:00</li>
   </ul>
-<p>Do you still want to sign up?</p>
+<p>Do you still want to register?</p>
 <form method="post" action="book.php">
-  <input type="hidden" name="csrf" value="727c192a8e0088e4bbf9ecab42361c5dd29f14ed802505ae62eb653313a65d74">  <input type="hidden" name="event_id" value="4">
-  <input type="hidden" name="confirm_anyway" value="1">
+  <input type="hidden" name="csrf" value="c2403e3ece054a3c75ef7eea70481d0c1ebc4a63f6f0833d801133e6fc3b127d">  <input type="hidden" name="event_id" value="4">
+    <input type="hidden" name="shift_ids[]" value="5">
+    <input type="hidden" name="confirm_anyway" value="1">
   <button type="submit">Confirm anyway</button>
 </form>
-<p><a href="events.php">Go back</a></p>
+<p><a href="event.php?id=4">Change my shifts</a></p>
 
 </main>
 </body>
