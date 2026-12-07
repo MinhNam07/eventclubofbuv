@@ -91,7 +91,7 @@ get u4 events.php "$EV/T07_events_after.html"
 left=$(left_of "$EV/T07_events_after.html" 'Welcome Fair Crew')
 n=$($SQL "SELECT COUNT(*) FROM bookings WHERE user_id=4 AND shift_id IN (1,2) AND status='confirmed'")
 echo "      places left now: $left; confirmed rows: $n"
-[ "$left" = "7" ] && [ "$n" = "2" ] && grep -q 'registered for: 08:00–12:00, 12:00–17:00' "$EV/T07_booking_ok.html" \
+[ "$left" = "7" ] && [ "$n" = "2" ] && grep -q 'registered for: 08:00–12:00, 12:00–17:00' "$EV/T07_booking_ok.html" && grep -q 'Registration complete' "$EV/T07_booking_ok.html" \
  && [ "$(grep -c 'Registered' "$EV/T07_booking_ok.html")" -ge 2 ]
 result T07 "Two shifts booked at once, 9 -> 7 places, both shown as Registered" $?
 
@@ -185,6 +185,14 @@ echo "      shift 4 bookings before=$before after=$after"
 [ "$before" = "$after" ] && grep -q 'No booking found' "$EV/T16_other_booking_post.html"
 result T16 "Cannot withdraw a booking that is not yours" $?
 
+# T22 partly started event: shift 1 moved into the past for DEMO004 (who holds shifts 1 and 2 from T07)
+$SQL "UPDATE shifts SET start_at=NOW()-INTERVAL 1 HOUR, end_at=NOW()+INTERVAL 1 HOUR WHERE shift_id=1"
+get u4 "cancel.php?event_id=1" "$EV/T22_started_shift.html"
+get u4 my_bookings.php "$EV/T22_my_bookings.html"
+grep -q 'name="shift_ids\[\]" value="2"' "$EV/T22_started_shift.html" && ! grep -q 'name="shift_ids\[\]" value="1"' "$EV/T22_started_shift.html" && grep -q 'Shift has started' "$EV/T22_my_bookings.html"
+result T22 "Started shift is neither offered nor withdrawable" $?
+$SQL "UPDATE shifts SET start_at='2027-03-06 08:00:00', end_at='2027-03-06 12:00:00' WHERE shift_id=1"
+
 # T17 withdraw from one of two shifts (DEMO004 holds 1 and 2 from T07)
 get u4 "cancel.php?event_id=1" "$EV/T17_withdraw_form.html"
 grep -q 'value="1" checked' "$EV/T17_withdraw_form.html" && grep -q 'value="2" checked' "$EV/T17_withdraw_form.html"; pre=$?
@@ -192,14 +200,6 @@ post u4 cancel.php "$EV/T17_withdraw_one.html" "csrf=$(token "$EV/T17_withdraw_f
 row=$($SQL "SELECT GROUP_CONCAT(CONCAT(shift_id,':',status) ORDER BY shift_id) FROM bookings WHERE user_id=4 AND shift_id IN (1,2)")
 [ "$pre" = "0" ] && [ "$row" = "1:confirmed,2:cancelled" ] && grep -q 'Withdrawn from 1 shift' "$EV/T17_withdraw_one.html"
 result T17 "Withdrawing one shift keeps the other" $?
-
-# T22 partly started event: shift 1 moved into the past for DEMO004
-$SQL "UPDATE shifts SET start_at=NOW()-INTERVAL 1 HOUR, end_at=NOW()+INTERVAL 1 HOUR WHERE shift_id=1"
-get u4 "cancel.php?event_id=1&shift_id=1" "$EV/T22_started_shift.html"
-get u4 my_bookings.php "$EV/T22_my_bookings.html"
-! grep -q 'value="1"' "$EV/T22_started_shift.html" && grep -q 'Shift has started' "$EV/T22_my_bookings.html"
-result T22 "Started shift is neither offered nor withdrawable" $?
-$SQL "UPDATE shifts SET start_at='2027-03-06 08:00:00', end_at='2027-03-06 12:00:00' WHERE shift_id=1"
 
 # T18 all-or-nothing: shift 8 made full, DEMO006 picks 7 and 8
 $SQL "UPDATE shifts SET capacity=1 WHERE shift_id=8; INSERT INTO bookings (user_id,shift_id,status,booked_at) VALUES (2,8,'confirmed',NOW())"

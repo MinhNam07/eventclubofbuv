@@ -38,8 +38,8 @@ The Student ID is used as the username.
   DEMO005     Demo Member Five   none (cancelled Spring Concert Ushers)
   DEMO006     Demo Member Six    none
 
-"Spring Concert Ushers" is full, so it is hidden from Available events
-until someone cancels.
+"Spring Concert Ushers" is full. It stays visible to DEMO001 and DEMO002
+(Registered + Withdraw) and is hidden from everyone else until a place is freed.
 
 Files
 -----
@@ -52,7 +52,7 @@ Files
   events.php       upcoming events with places left, View details / Registered + Withdraw
   event.php        event details, choose shifts, Register button
   book.php         clash warning + all-or-nothing shift booking
-  my_bookings.php  member's confirmed bookings, Cancel link
+  my_bookings.php  member's confirmed bookings, per-shift Withdraw link
   cancel.php       withdraw from chosen shifts with a required reason (late flag after 21:00 the day before)
   database.sql     schema + demo data
 

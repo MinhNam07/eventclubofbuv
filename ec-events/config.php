@@ -7,10 +7,10 @@ define('DB_NAME', 'ec_events');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 
-// A cancellation made at or after 21:00 on the day before the event is "late".
+// A cancellation made at or after 21:00 on the day before the shift is "late".
 define('LATE_CANCEL_HOUR', 21);
 
-// Seconds to pause after locking the event row in book.php.
+// Seconds to pause after locking the shift rows in book.php.
 // Keep at 0. Set to 5 only while running test T09 (two people booking the last place).
 define('RACE_TEST_DELAY', 0);
 

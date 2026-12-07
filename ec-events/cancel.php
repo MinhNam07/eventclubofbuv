@@ -7,8 +7,8 @@ $event_id = filter_input($is_post ? INPUT_POST : INPUT_GET, 'event_id', FILTER_V
 
 // Only this member's own confirmed, not-yet-started shifts of this event can be withdrawn.
 $stmt = $pdo->prepare("SELECT s.shift_id, s.start_at, s.end_at, e.title,
-                              (SELECT MIN(x.start_at) FROM shifts x WHERE x.event_id = s.event_id) AS event_start,
-                              (SELECT MAX(x.end_at) FROM shifts x WHERE x.event_id = s.event_id) AS event_end
+                              (SELECT MIN(x.start_at) FROM shifts x WHERE x.event_id = s.event_id AND x.start_at > NOW()) AS event_start,
+                              (SELECT MAX(x.end_at) FROM shifts x WHERE x.event_id = s.event_id AND x.start_at > NOW()) AS event_end
                        FROM bookings b
                        JOIN shifts s ON s.shift_id = b.shift_id
                        JOIN events e ON e.event_id = s.event_id
@@ -53,6 +53,7 @@ if ($is_post) {
         $reason_invalid = true;
     } else {
         $late  = 0;
+        $done  = 0;
         try {
             $pdo->beginTransaction();
             $upd = $pdo->prepare("UPDATE bookings
@@ -60,8 +61,11 @@ if ($is_post) {
                                   WHERE user_id = ? AND shift_id = ? AND status = 'confirmed'");
             foreach ($ticked as $id) {
                 $is_late = (new DateTime() >= late_deadline($held[$id]['start_at'])) ? 1 : 0;
-                $late   += $is_late;
                 $upd->execute([$reason, $is_late, $uid, $id]);
+                if ($upd->rowCount() > 0) {
+                    $done++;
+                    $late += $is_late;
+                }
             }
             $pdo->commit();
         } catch (Throwable $ex) {
@@ -71,7 +75,7 @@ if ($is_post) {
             throw $ex;
         }
 
-        $n   = count($ticked);
+        $n   = $done;
         $msg = 'Withdrawn from ' . $n . ($n === 1 ? ' shift' : ' shifts');
         $msg .= $late > 0 ? ' (' . $late . ' recorded as late).' : '.';
         flash($msg);

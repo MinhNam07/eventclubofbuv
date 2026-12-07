@@ -13,13 +13,10 @@ $sql = "SELECT e.event_id, e.title, e.description, e.location,
         FROM events e
         JOIN shifts s ON s.event_id = e.event_id AND s.start_at > NOW()
         GROUP BY e.event_id, e.title, e.description, e.location, e.posted_at
-        HAVING SUM(EXISTS (SELECT 1 FROM bookings b
-                           WHERE b.shift_id = s.shift_id AND b.user_id = ? AND b.status = 'confirmed')) > 0
-            OR SUM(s.capacity - (SELECT COUNT(*) FROM bookings b
-                                 WHERE b.shift_id = s.shift_id AND b.status = 'confirmed') > 0) > 0
+        HAVING my_shifts > 0 OR places_left > 0
         ORDER BY e.posted_at DESC";
 $stmt = db()->prepare($sql);
-$stmt->execute([$uid, $uid]);
+$stmt->execute([$uid]);
 $events = $stmt->fetchAll();
 
 page_header('Available events');

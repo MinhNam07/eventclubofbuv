@@ -66,6 +66,7 @@ if (!$confirm) {
     }
 
     if ($clashes) {
+        keep_choice((int) $event['event_id'], $shift_ids);
         page_header('Time clash');
         ?>
 <p>Some of the shifts you chose overlap with shifts you are already registered for:</p>
@@ -161,5 +162,5 @@ try {
     throw $ex;
 }
 
-flash("You're registered for: " . implode(', ', $labels));
+flash('Registration complete.');
 redirect($back);
