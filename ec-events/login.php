@@ -46,4 +46,5 @@ if ($error !== '') {
   </p>
   <p><button type="submit">Log in</button></p>
 </form>
+<p>First time? <a href="activate.php">Set your password</a></p>
 <?php page_footer();

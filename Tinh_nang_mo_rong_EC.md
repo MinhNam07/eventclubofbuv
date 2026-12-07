@@ -79,6 +79,14 @@ Mỗi mục ghi: tính năng làm gì, cần thay đổi gì trong database, cô
 
 ---
 
+## 11. Member tự đặt mật khẩu lần đầu (đã làm, nhánh `feature/account-activation`)
+
+- **Làm gì:** EC có sẵn danh sách member kèm Student ID nhưng chưa có mật khẩu. Lần đầu, member mở **Set your password** (`activate.php`, link trên trang login), nhập Student ID và mật khẩu mới (tối thiểu 8 ký tự, nhập 2 lần). Thành công thì vào thẳng site và thấy lời chào kèm họ tên, ban. Từ lần sau đăng nhập bằng Student ID + mật khẩu như cũ.
+- **Database:** `users.password_hash` cho phép NULL (NULL = chưa kích hoạt). Dữ liệu mẫu thêm DEMO007, DEMO008 chưa kích hoạt. Kích hoạt bằng một câu `UPDATE ... WHERE password_hash IS NULL`, nên không đặt lại được mật khẩu của tài khoản đã có.
+- **Ngoài đề:** Đề cho phép tạo sẵn tài khoản ("pre-populate the users ... so that you don't need to implement the sign-up form"). Login vẫn là username + password đúng yêu cầu.
+- **Rủi ro (đưa vào Data Management):** Ai biết Student ID của người khác thì kích hoạt trước được. Khi dùng thật cần gửi mã xác nhận qua email trường trước khi cho đặt mật khẩu. ID lạ và ID đã kích hoạt nhận cùng một câu báo lỗi để không lộ ai thuộc EC.
+- **Test:** T23–T30 trong `tests/run_tests.sh`.
+
 ## Nếu thầy đồng ý: thứ tự đề xuất
 
 1. Mục 5 (vai trò core team), vì các mục 2, 4, 7 cần có quyền core team.

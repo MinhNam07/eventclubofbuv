@@ -31,6 +31,11 @@ login() { # login JAR STUDENT_ID PASSWORD OUTFILE
   get "$1" login.php "$TMP/l.html"
   post "$1" login.php "$4" "csrf=$(token "$TMP/l.html")" "student_id=$2" "password=$3"
 }
+activate() { # activate JAR STUDENT_ID PASSWORD CONFIRM OUTFILE
+  get "$1" activate.php "$TMP/a.html"
+  post "$1" activate.php "$5" "csrf=$(token "$TMP/a.html")" "student_id=$2" "password=$3" "password_confirm=$4"
+}
+GENERIC='This Student ID cannot be activated'
 csrf_of() { get "$1" "event.php?id=1" "$TMP/t_$1.html"; token "$TMP/t_$1.html"; }
 has() { grep -q -- "$2" "$1"; echo $?; }
 hasnot() { grep -q -- "$2" "$1"; [ $? -eq 0 ] && echo 1 || echo 0; }
@@ -230,6 +235,57 @@ n=$($SQL "SELECT COUNT(*) FROM users WHERE student_id='DEMO008' AND password_has
 [ "$n" = "1" ] && grep -q 'Incorrect Student ID or password' "$EV/T23_not_activated_login.html" \
  && ! grep -qE 'Deprecated|Warning' "$EV/T23_not_activated_login.html"
 result T23 "Member without a password gets the normal login error" $?
+
+# T24 login page links to activation; activation succeeds and greets with name + department
+get z login.php "$EV/T24_login_link.html"
+activate a7 DEMO007 'NewPass#7' 'NewPass#7' "$EV/T24_activate_ok.html"
+grep -q 'href="activate.php"' "$EV/T24_login_link.html" \
+ && grep -q '<h1>Available events</h1>' "$EV/T24_activate_ok.html" \
+ && grep -q 'Welcome, Demo Member Seven (Media). Your password has been set.' "$EV/T24_activate_ok.html" \
+ && grep -q 'Log out (Demo Member Seven)' "$EV/T24_activate_ok.html"
+result T24 "DEMO007 sets a password and lands on events with a welcome" $?
+
+# T25 the new password works; activating again is refused and the password is unchanged
+get a7 logout.php "$TMP/o.html"
+login n7 DEMO007 'NewPass#7' "$EV/T25_login_new_password.html"
+activate r7 DEMO007 'Other#Pass1' 'Other#Pass1' "$EV/T25_activate_again.html"
+login m7 DEMO007 'NewPass#7' "$TMP/again.html"
+grep -q '<h1>Available events</h1>' "$EV/T25_login_new_password.html" \
+ && grep -q "$GENERIC" "$EV/T25_activate_again.html" \
+ && grep -q '<h1>Available events</h1>' "$TMP/again.html"
+result T25 "New password logs in; second activation refused, password kept" $?
+
+# T26 an already-active demo account and an unknown ID get the identical message
+activate d1 DEMO001 'Hijack#123' 'Hijack#123' "$EV/T26_activate_existing.html"
+activate dx XYZ999 'Hijack#123' 'Hijack#123' "$EV/T26_activate_unknown.html"
+login c1 DEMO001 'Demo@2026' "$TMP/d1.html"
+grep -q "$GENERIC" "$EV/T26_activate_existing.html" && grep -q "$GENERIC" "$EV/T26_activate_unknown.html" \
+ && grep -q '<h1>Available events</h1>' "$TMP/d1.html"
+result T26 "Existing and unknown IDs get the same refusal; DEMO001 password unchanged" $?
+
+# T27 mismatched or short passwords are rejected and nothing is saved
+activate p8 DEMO008 'LongEnough1' 'LongEnough2' "$EV/T27_mismatch.html"
+activate q8 DEMO008 'short1' 'short1' "$EV/T27_too_short.html"
+n=$($SQL "SELECT COUNT(*) FROM users WHERE student_id='DEMO008' AND password_hash IS NULL")
+[ "$n" = "1" ] && grep -q 'Passwords do not match' "$EV/T27_mismatch.html" \
+ && grep -q 'at least 8 characters' "$EV/T27_too_short.html"
+result T27 "Mismatch and short password rejected; DEMO008 still not activated" $?
+
+# T28 surrounding spaces in the Student ID are ignored
+activate s8 ' DEMO008 ' 'Spaces#888' 'Spaces#888' "$EV/T28_trimmed_id.html"
+grep -q 'Welcome, Demo Member Eight (Logistics)' "$EV/T28_trimmed_id.html"
+result T28 "Student ID with spaces around it activates" $?
+
+# T29 a logged-in member opening activate.php is sent to events
+get u4 activate.php "$EV/T29_logged_in.html"
+get anon activate.php "$TMP/anon.html"
+grep -q '<h1>Available events</h1>' "$EV/T29_logged_in.html" && grep -q '<h1>Set your password</h1>' "$TMP/anon.html"
+result T29 "activate.php redirects a logged-in member to events" $?
+
+# T30 missing CSRF token is refused
+post z activate.php "$EV/T30_no_csrf.html" "student_id=DEMO008" "password=NoToken#1" "password_confirm=NoToken#1"
+grep -q 'This form has expired' "$EV/T30_no_csrf.html" && ! grep -q 'Welcome,' "$EV/T30_no_csrf.html"
+result T30 "Activation without CSRF token does nothing" $?
 
 echo
 echo "Passed: $PASS   Failed: $FAIL"

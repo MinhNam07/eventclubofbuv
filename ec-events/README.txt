@@ -27,7 +27,7 @@ folder and open http://localhost:8000/login.php
 
 Demo accounts
 -------------
-Every account uses the password:  Demo@2026
+DEMO001-DEMO006 use the password:  Demo@2026
 The Student ID is used as the username.
 
   Student ID  Name               Existing booking
@@ -37,6 +37,8 @@ The Student ID is used as the username.
   DEMO004     Demo Member Four   none
   DEMO005     Demo Member Five   none (cancelled Spring Concert Ushers)
   DEMO006     Demo Member Six    none
+  DEMO007     Demo Member Seven  not activated: use "Set your password" first
+  DEMO008     Demo Member Eight  not activated: use "Set your password" first
 
 "Spring Concert Ushers" is full. It stays visible to DEMO001 and DEMO002
 (Registered + Withdraw) and is hidden from everyone else until a place is freed.
@@ -48,6 +50,7 @@ Files
   helpers.php      escaping, CSRF token, flash messages, page header/footer
   auth.php         redirects to login.php if not logged in
   login.php        log in with Student ID + password
+  activate.php     first-time password for listed members who have none yet
   logout.php       log out
   events.php       upcoming events with places left, View details / Registered + Withdraw
   event.php        event details, choose shifts, Register button

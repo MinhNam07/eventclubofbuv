@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC member login | EC Events</title>
+</head>
+<body>
+<main>
+<h1>EC member login</h1>
+<form method="post" action="login.php">
+  <input type="hidden" name="csrf" value="176b244f079a3a44bcfa2a4b59f5a83b53373157c36b29c625b26c635e1e758d">  <p>
+    <label for="student_id">Student ID</label><br>
+    <input type="text" id="student_id" name="student_id" value="" autocomplete="username" required autofocus>
+  </p>
+  <p>
+    <label for="password">Password</label><br>
+    <input type="password" id="password" name="password" autocomplete="current-password" required>
+  </p>
+  <p><button type="submit">Log in</button></p>
+</form>
+<p>First time? <a href="activate.php">Set your password</a></p>
+
+</main>
+</body>
+</html>
