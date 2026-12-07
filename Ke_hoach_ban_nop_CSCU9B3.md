@@ -3,7 +3,6 @@
 **Mục tiêu:** Member đăng nhập bằng Student ID và mật khẩu, xem các sự kiện còn chỗ, đăng ký, xem các sự kiện đã đăng ký và hủy khi cần. HTML thuần + PHP + MySQL, không cần CSS hay JavaScript. Toàn bộ dữ liệu là dữ liệu giả.
 
 - Tính năng thêm cho EC (chờ thầy duyệt): [Tinh_nang_mo_rong_EC.md](Tinh_nang_mo_rong_EC.md)
-- Bản gốc do ChatGPT lập: [Ke_hoach_website_EC_CSCU9B3.md](Ke_hoach_website_EC_CSCU9B3.md)
 
 > **Tiến độ (07/12/2026):** Bước 2–9 và 11 đã xong. Code nằm trong `ec-events/`, file nộp là `ec-events.zip`. 16/16 test đạt khi chạy `tests/run_tests.sh`. HTML của từng trang trả về lưu trong `tests/evidence/`, ảnh PNG trong `tests/evidence/png/`. Máy dùng PHP 8.6 + MySQL 8.4 cài qua Homebrew (`php -S localhost:8000`) thay cho XAMPP. Còn lại: Bước 0 (Canvas, hỏi thầy), Bước 10 (deploy, không bắt buộc), Bước 12 (report), Bước 13 (nộp).
 
