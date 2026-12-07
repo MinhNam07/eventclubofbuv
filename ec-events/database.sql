@@ -1,5 +1,5 @@
 -- EC event sign-up website (CSCU9B3)
--- All data below is fake demo data. Demo password for every account: Demo@2026
+-- All data below is fake demo data. Demo password for DEMO001-DEMO006: Demo@2026 (DEMO007-DEMO008 have none until activated)
 
 DROP DATABASE IF EXISTS ec_events;
 CREATE DATABASE ec_events CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
