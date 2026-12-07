@@ -31,7 +31,7 @@ login() { # login JAR STUDENT_ID PASSWORD OUTFILE
   get "$1" login.php "$TMP/l.html"
   post "$1" login.php "$4" "csrf=$(token "$TMP/l.html")" "student_id=$2" "password=$3"
 }
-csrf_of() { get "$1" events.php "$TMP/t_$1.html"; token "$TMP/t_$1.html"; }
+csrf_of() { get "$1" "event.php?id=1" "$TMP/t_$1.html"; token "$TMP/t_$1.html"; }
 has() { grep -q -- "$2" "$1"; echo $?; }
 hasnot() { grep -q -- "$2" "$1"; [ $? -eq 0 ] && echo 1 || echo 0; }
 left_of() { grep -A8 "<h2>$2</h2>" "$1" | grep -oE '[0-9]+ (shift )?places? left' | grep -oE '^[0-9]+'; }
@@ -85,43 +85,45 @@ grep -q 'Choose your shifts' "$f" && grep -q 'name="shift_ids\[\]" value="1"' "$
  && grep -q 'That event is not available' "$EV/T21_details_missing.html"
 result T21 "Details page lists shifts, pre-ticks a single shift, marks Full, rejects bad id" $?
 
-# T07 successful booking (DEMO004, event 1: 9 -> 8)
-post u4 book.php "$EV/T07_booking_ok.html" "csrf=$(csrf_of u4)" "event_id=1"
+# T07 DEMO004 registers for both shifts of event 1 (9 -> 7)
+post u4 book.php "$EV/T07_booking_ok.html" "csrf=$(csrf_of u4)" "event_id=1" "shift_ids[]=1" "shift_ids[]=2"
 get u4 events.php "$EV/T07_events_after.html"
-left=$(grep -A6 '<h2>Welcome Fair Crew</h2>' "$EV/T07_events_after.html" | grep -o '[0-9]* place' | grep -o '[0-9]*')
-echo "      places left now: $left"
-[ "$left" = "8" ] && grep -q 'Welcome Fair Crew' "$EV/T07_booking_ok.html" && grep -q 'Booking confirmed' "$EV/T07_booking_ok.html"
-result T07 "Booking confirmed, 9 -> 8 places, shown in My bookings" $?
+left=$(left_of "$EV/T07_events_after.html" 'Welcome Fair Crew')
+n=$($SQL "SELECT COUNT(*) FROM bookings WHERE user_id=4 AND shift_id IN (1,2) AND status='confirmed'")
+echo "      places left now: $left; confirmed rows: $n"
+[ "$left" = "7" ] && [ "$n" = "2" ] && grep -q 'registered for: 08:00–12:00, 12:00–17:00' "$EV/T07_booking_ok.html" \
+ && [ "$(grep -c 'Registered' "$EV/T07_booking_ok.html")" -ge 2 ]
+result T07 "Two shifts booked at once, 9 -> 7 places, both shown as Registered" $?
 
-# T08 resubmit the same booking
-post u4 book.php "$EV/T08_duplicate.html" "csrf=$(csrf_of u4)" "event_id=1"
-n=$($SQL "SELECT COUNT(*) FROM bookings WHERE user_id=4 AND event_id=1")
-echo "      rows for (DEMO004, event 1): $n"
-[ "$n" = "1" ] && grep -q 'already booked' "$EV/T08_duplicate.html"
-result T08 "Resubmitting does not create a second row" $?
+# T08 resubmit
+post u4 book.php "$EV/T08_duplicate.html" "csrf=$(csrf_of u4)" "event_id=1" "shift_ids[]=1" "shift_ids[]=2"
+n=$($SQL "SELECT COUNT(*) FROM bookings WHERE user_id=4 AND shift_id IN (1,2)")
+echo "      rows for (DEMO004, shifts 1,2): $n"
+[ "$n" = "2" ] && grep -q 'already booked' "$EV/T08_duplicate.html"
+result T08 "Resubmitting does not create more rows" $?
 
 # T09 race for the last place (event 2, capacity 1)
 sed -i '' "s/define('RACE_TEST_DELAY', 0);/define('RACE_TEST_DELAY', 5);/" "$ROOT/ec-events/config.php"
 login u6 DEMO006 'Demo@2026' "$TMP/l6.html"
 t4=$(csrf_of u4); t6=$(csrf_of u6)
-post u4 book.php "$EV/T09_race_DEMO004.html" "csrf=$t4" "event_id=2" &
+post u4 book.php "$EV/T09_race_DEMO004.html" "csrf=$t4" "event_id=2" "shift_ids[]=3" &
 sleep 1
-post u6 book.php "$EV/T09_race_DEMO006.html" "csrf=$t6" "event_id=2" &
+post u6 book.php "$EV/T09_race_DEMO006.html" "csrf=$t6" "event_id=2" "shift_ids[]=3" &
 wait
 sed -i '' "s/define('RACE_TEST_DELAY', 5);/define('RACE_TEST_DELAY', 0);/" "$ROOT/ec-events/config.php"
-n=$($SQL "SELECT COUNT(*) FROM bookings WHERE event_id=2 AND status='confirmed'")
-winners=$(grep -l 'Booking confirmed' "$EV"/T09_race_*.html | wc -l | tr -d ' ')
-losers=$(grep -l 'just become full' "$EV"/T09_race_*.html | wc -l | tr -d ' ')
+n=$($SQL "SELECT COUNT(*) FROM bookings WHERE shift_id=3 AND status='confirmed'")
+winners=$(grep -l 'registered for' "$EV"/T09_race_*.html | wc -l | tr -d ' ')
+losers=$(grep -l 'just became full' "$EV"/T09_race_*.html | wc -l | tr -d ' ')
 echo "      confirmed rows=$n winners=$winners losers=$losers"
 [ "$n" = "1" ] && [ "$winners" = "1" ] && [ "$losers" = "1" ]
 result T09 "Only one of two simultaneous bookings gets the last place" $?
 
 # T10 clash warning (DEMO001 books event 4, overlaps event 3)
 login u1 DEMO001 'Demo@2026' "$TMP/l1.html"
-post u1 book.php "$EV/T10_clash_warning.html" "csrf=$(csrf_of u1)" "event_id=4"
+post u1 book.php "$EV/T10_clash_warning.html" "csrf=$(csrf_of u1)" "event_id=4" "shift_ids[]=5"
 w=$(has "$EV/T10_clash_warning.html" 'Confirm anyway')
-post u1 book.php "$EV/T10_confirm_anyway.html" "csrf=$(csrf_of u1)" "event_id=4" "confirm_anyway=1"
-s=$($SQL "SELECT status FROM bookings WHERE user_id=1 AND event_id=4")
+post u1 book.php "$EV/T10_confirm_anyway.html" "csrf=$(csrf_of u1)" "event_id=4" "shift_ids[]=5" "confirm_anyway=1"
+s=$($SQL "SELECT status FROM bookings WHERE user_id=1 AND shift_id=5")
 [ "$w" = "0" ] && grep -q 'Spring Concert Ushers' "$EV/T10_clash_warning.html" && [ "$s" = "confirmed" ]
 result T10 "Clash warning shown; Confirm anyway books it" $?
 
@@ -142,8 +144,8 @@ echo "      event 3 places left=$left; DB row: $row"
 result T12 "Cancelled with reason; event 3 back with 1 place" $?
 
 # T13 rebook after cancel
-post u1 book.php "$EV/T13_rebook.html" "csrf=$(csrf_of u1)" "event_id=3" "confirm_anyway=1"
-row=$($SQL "SELECT CONCAT(COUNT(*),'|',MAX(status),'|',IFNULL(MAX(cancel_reason),'NULL')) FROM bookings WHERE user_id=1 AND event_id=3")
+post u1 book.php "$EV/T13_rebook.html" "csrf=$(csrf_of u1)" "event_id=3" "shift_ids[]=4" "confirm_anyway=1"
+row=$($SQL "SELECT CONCAT(COUNT(*),'|',MAX(status),'|',IFNULL(MAX(cancel_reason),'NULL')) FROM bookings WHERE user_id=1 AND shift_id=4")
 echo "      rows|status|reason: $row"
 [ "$row" = "1|confirmed|NULL" ]
 result T13 "Rebooking reuses the same single row" $?
@@ -182,6 +184,26 @@ after=$($SQL "SELECT GROUP_CONCAT(CONCAT(user_id,':',status) ORDER BY user_id) F
 echo "      event 3 bookings before=$before after=$after"
 [ "$before" = "$after" ] && grep -q 'No booking found' "$EV/T16_other_booking_post.html"
 result T16 "Cannot cancel a booking that is not yours" $?
+
+# T18 all-or-nothing: shift 8 made full, DEMO006 picks 7 and 8
+$SQL "UPDATE shifts SET capacity=1 WHERE shift_id=8; INSERT INTO bookings (user_id,shift_id,status,booked_at) VALUES (2,8,'confirmed',NOW())"
+post u6 book.php "$EV/T18_all_or_nothing.html" "csrf=$(csrf_of u6)" "event_id=5" "shift_ids[]=7" "shift_ids[]=8" "confirm_anyway=1"
+n=$($SQL "SELECT COUNT(*) FROM bookings WHERE user_id=6 AND shift_id IN (7,8) AND status='confirmed'")
+[ "$n" = "0" ] && grep -q 'just became full' "$EV/T18_all_or_nothing.html" && grep -q 'Nothing was booked' "$EV/T18_all_or_nothing.html" \
+ && grep -q 'value="7" checked' "$EV/T18_all_or_nothing.html"
+result T18 "One full shift means nothing is booked; valid choice stays ticked" $?
+$SQL "DELETE FROM bookings WHERE user_id=2 AND shift_id=8; UPDATE shifts SET capacity=3 WHERE shift_id=8"
+
+# T19 shift from another event / junk ids
+post u6 book.php "$EV/T19_wrong_event.html" "csrf=$(csrf_of u6)" "event_id=1" "shift_ids[]=3" "shift_ids[]=abc"
+n=$($SQL "SELECT COUNT(*) FROM bookings WHERE user_id=6 AND shift_id=3")
+[ "$n" = "0" ] && grep -q 'That event is not available' "$EV/T19_wrong_event.html"
+result T19 "Shift id from another event is rejected" $?
+
+# T20 nothing ticked
+post u6 book.php "$EV/T20_no_shift.html" "csrf=$(csrf_of u6)" "event_id=1"
+grep -q 'Please choose at least one shift' "$EV/T20_no_shift.html"
+result T20 "Registering with no shift ticked shows an error" $?
 
 echo
 echo "Passed: $PASS   Failed: $FAIL"
