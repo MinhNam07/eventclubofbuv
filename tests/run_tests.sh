@@ -72,6 +72,19 @@ for id in 1 2 4 5; do
 done
 result T06 "Places left on page match SELECT COUNT(*)" $ok
 
+# T21 details page
+get u4 "event.php?id=1" "$EV/T21_details_two_shifts.html"
+get u4 "event.php?id=2" "$EV/T21_details_one_shift.html"
+get u4 "event.php?id=3" "$EV/T21_details_full.html"
+get u4 "event.php?id=999" "$EV/T21_details_missing.html"
+f="$EV/T21_details_two_shifts.html"
+grep -q 'Choose your shifts' "$f" && grep -q 'name="shift_ids\[\]" value="1"' "$f" && grep -q 'name="shift_ids\[\]" value="2"' "$f" \
+ && grep -q 'Register for selected shifts' "$f" && grep -q '4 places left' "$f" \
+ && grep -q 'value="3" checked' "$EV/T21_details_one_shift.html" \
+ && grep -q 'Full' "$EV/T21_details_full.html" && grep -q 'value="4" disabled' "$EV/T21_details_full.html" \
+ && grep -q 'That event is not available' "$EV/T21_details_missing.html"
+result T21 "Details page lists shifts, pre-ticks a single shift, marks Full, rejects bad id" $?
+
 # T07 successful booking (DEMO004, event 1: 9 -> 8)
 post u4 book.php "$EV/T07_booking_ok.html" "csrf=$(csrf_of u4)" "event_id=1"
 get u4 events.php "$EV/T07_events_after.html"
