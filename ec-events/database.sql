@@ -8,7 +8,7 @@ USE ec_events;
 CREATE TABLE users (
   user_id       INT AUTO_INCREMENT PRIMARY KEY,
   student_id    VARCHAR(20)  NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
+  password_hash VARCHAR(255) NULL,     -- NULL = listed member who has not set a password yet
   full_name     VARCHAR(100) NOT NULL,
   department    VARCHAR(50)  NOT NULL
 ) ENGINE=InnoDB;
@@ -53,7 +53,10 @@ INSERT INTO users (user_id, student_id, password_hash, full_name, department) VA
 (3, 'DEMO003', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Three', 'Logistics'),
 (4, 'DEMO004', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Four',  'PR'),
 (5, 'DEMO005', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Five',  'HR'),
-(6, 'DEMO006', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Six',   'Operations');
+(6, 'DEMO006', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Six',   'Operations'),
+-- not yet activated: password set via activate.php
+(7, 'DEMO007', NULL, 'Demo Member Seven', 'Media'),
+(8, 'DEMO008', NULL, 'Demo Member Eight', 'Logistics');
 
 -- 5 events, each chosen for a test case
 INSERT INTO events (event_id, title, description, location, posted_at) VALUES

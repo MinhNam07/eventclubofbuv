@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC member login | EC Events</title>
+</head>
+<body>
+<main>
+<h1>EC member login</h1>
+<p id="form-error" role="alert"><strong>Incorrect Student ID or password.</strong></p><form method="post" action="login.php">
+  <input type="hidden" name="csrf" value="0987fe5c24dd90041cbb268c3ed9ec63dd06739408074301e6fcb2a57d76e08c">  <p>
+    <label for="student_id">Student ID</label><br>
+    <input type="text" id="student_id" name="student_id" value="DEMO008" autocomplete="username" required autofocus aria-describedby="form-error" aria-invalid="true">
+  </p>
+  <p>
+    <label for="password">Password</label><br>
+    <input type="password" id="password" name="password" autocomplete="current-password" required aria-describedby="form-error" aria-invalid="true">
+  </p>
+  <p><button type="submit">Log in</button></p>
+</form>
+
+</main>
+</body>
+</html>

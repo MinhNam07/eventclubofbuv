@@ -17,7 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$student_id]);
     $user = $stmt->fetch();
 
-    if ($user && password_verify($password, $user['password_hash'])) {
+    // A listed member without a password (not activated yet) cannot log in.
+    if ($user && $user['password_hash'] !== null && password_verify($password, $user['password_hash'])) {
         session_regenerate_id(true);   // new session id after login (prevents session fixation)
         $_SESSION['user_id']   = (int) $user['user_id'];
         $_SESSION['full_name'] = $user['full_name'];

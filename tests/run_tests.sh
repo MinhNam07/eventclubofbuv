@@ -1,5 +1,5 @@
 #!/bin/bash
-# Automated run of test cases T01–T22 against the local site.
+# Automated run of test cases T01–T30 against the local site.
 # Needs: PHP server on localhost:8000 serving ec-events/, MySQL root without password.
 # Saves every HTML response to tests/evidence/ and prints PASS/FAIL per test.
 
@@ -223,6 +223,13 @@ result T19 "Shift id from another event is rejected (with and without junk id)" 
 post u6 book.php "$EV/T20_no_shift.html" "csrf=$(csrf_of u6)" "event_id=1"
 grep -q 'Please choose at least one shift' "$EV/T20_no_shift.html"
 result T20 "Registering with no shift ticked shows an error" $?
+
+# T23 not-yet-activated member cannot log in
+login u8 DEMO008 'Anything1' "$EV/T23_not_activated_login.html"
+n=$($SQL "SELECT COUNT(*) FROM users WHERE student_id='DEMO008' AND password_hash IS NULL")
+[ "$n" = "1" ] && grep -q 'Incorrect Student ID or password' "$EV/T23_not_activated_login.html" \
+ && ! grep -qE 'Deprecated|Warning' "$EV/T23_not_activated_login.html"
+result T23 "Member without a password gets the normal login error" $?
 
 echo
 echo "Passed: $PASS   Failed: $FAIL"
