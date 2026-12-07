@@ -9,7 +9,7 @@ check_csrf();
 $pdo      = db();
 $event_id = filter_input(INPUT_POST, 'event_id', FILTER_VALIDATE_INT);
 $confirm  = ($_POST['confirm_anyway'] ?? '') === '1';
-$raw_ids  = array_unique((array) ($_POST['shift_ids'] ?? []));
+$raw_ids  = (array) ($_POST['shift_ids'] ?? []);
 
 // 1. The event must exist, and at least one shift must be ticked.
 $stmt = $pdo->prepare('SELECT event_id, title FROM events WHERE event_id = ?');
@@ -29,7 +29,7 @@ if (!$raw_ids) {
 // 2. Every id must be a whole number and an unstarted shift of this event; otherwise write nothing.
 $shift_ids = [];
 foreach ($raw_ids as $raw) {
-    $id = filter_var($raw, FILTER_VALIDATE_INT);
+    $id = is_scalar($raw) ? filter_var($raw, FILTER_VALIDATE_INT) : false;
     if ($id === false) {
         flash('That event is not available.');
         redirect('events.php');

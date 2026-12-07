@@ -102,7 +102,7 @@ function take_choice(int $event_id): array
     return array_map('intval', (array) ($c['shift_ids'] ?? []));
 }
 
-// Late-cancellation deadline: 21:00 on the day before the event starts.
+// Late-cancellation deadline: 21:00 on the day before the shift starts.
 function late_deadline(string $start): DateTime
 {
     $d = new DateTime($start);

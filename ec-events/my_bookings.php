@@ -1,10 +1,12 @@
 <?php
 require_once __DIR__ . '/auth.php';
 
-$stmt = db()->prepare("SELECT e.event_id, e.title, e.location, e.start_at, e.end_at
-                       FROM bookings b JOIN events e ON e.event_id = b.event_id
+$stmt = db()->prepare("SELECT e.event_id, e.title, e.location, s.shift_id, s.start_at, s.end_at
+                       FROM bookings b
+                       JOIN shifts s ON s.shift_id = b.shift_id
+                       JOIN events e ON e.event_id = s.event_id
                        WHERE b.user_id = ? AND b.status = 'confirmed'
-                       ORDER BY e.start_at");
+                       ORDER BY s.start_at");
 $stmt->execute([$uid]);
 $bookings = $stmt->fetchAll();
 
@@ -16,7 +18,7 @@ if (!$bookings) {
 } else {
     ?>
 <table border="1" cellpadding="6">
-  <tr><th>Event</th><th>When</th><th>Where</th><th>Cancellation</th></tr>
+  <tr><th>Event</th><th>Shift</th><th>Where</th><th>Cancellation</th></tr>
   <?php foreach ($bookings as $b): ?>
   <tr>
     <td><?= e($b['title']) ?></td>
@@ -24,10 +26,10 @@ if (!$bookings) {
     <td><?= e($b['location']) ?></td>
     <td>
       <?php if (has_started($b['start_at'])): ?>
-        Event has started; it can no longer be cancelled.
+        Shift has started; it can no longer be cancelled.
       <?php else: ?>
-        <a href="cancel.php?event_id=<?= (int) $b['event_id'] ?>" aria-label="Cancel booking: <?= e($b['title']) ?>">Cancel</a><br>
-        <small>Cancel before <?= e(late_deadline($b['start_at'])->format('H:i \o\n j M Y')) ?>
+        <a href="cancel.php?event_id=<?= (int) $b['event_id'] ?>&amp;shift_id=<?= (int) $b['shift_id'] ?>" aria-label="Withdraw from <?= e($b['title']) ?>, <?= e(format_shift($b['start_at'], $b['end_at'])) ?>">Withdraw</a><br>
+        <small>Withdraw before <?= e(late_deadline($b['start_at'])->format('H:i \o\n j M Y')) ?>
           to avoid a late cancellation.</small>
       <?php endif; ?>
     </td>

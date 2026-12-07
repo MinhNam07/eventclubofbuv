@@ -1,5 +1,5 @@
 #!/bin/bash
-# Automated run of test cases T01–T16 against the local site.
+# Automated run of test cases T01–T22 against the local site.
 # Needs: PHP server on localhost:8000 serving ec-events/, MySQL root without password.
 # Saves every HTML response to tests/evidence/ and prints PASS/FAIL per test.
 
@@ -127,21 +127,21 @@ s=$($SQL "SELECT status FROM bookings WHERE user_id=1 AND shift_id=5")
 [ "$w" = "0" ] && grep -q 'Spring Concert Ushers' "$EV/T10_clash_warning.html" && [ "$s" = "confirmed" ]
 result T10 "Clash warning shown; Confirm anyway books it" $?
 
-# T11 cancel without a reason
+# T11 withdraw without a reason
 get u1 "cancel.php?event_id=3" "$EV/T11_cancel_form.html"
-post u1 cancel.php "$EV/T11_empty_reason.html" "csrf=$(token "$EV/T11_cancel_form.html")" "event_id=3" "reason=   "
-s=$($SQL "SELECT status FROM bookings WHERE user_id=1 AND event_id=3")
+post u1 cancel.php "$EV/T11_empty_reason.html" "csrf=$(token "$EV/T11_cancel_form.html")" "event_id=3" "shift_ids[]=4" "reason=   "
+s=$($SQL "SELECT status FROM bookings WHERE user_id=1 AND shift_id=4")
 grep -q 'Please give a reason' "$EV/T11_empty_reason.html" && [ "$s" = "confirmed" ]
 result T11 "Empty reason rejected, booking kept" $?
 
-# T12 successful cancel; event 3 reappears with 1 place
-post u1 cancel.php "$EV/T12_cancel_ok.html" "csrf=$(token "$EV/T11_cancel_form.html")" "event_id=3" "reason=Family commitment that evening"
+# T12 successful withdrawal; event 3 reappears with 1 place
+post u1 cancel.php "$EV/T12_cancel_ok.html" "csrf=$(token "$EV/T11_cancel_form.html")" "event_id=3" "shift_ids[]=4" "reason=Family commitment that evening"
 get u4 events.php "$EV/T12_events_after_cancel.html"
-left=$(grep -A6 '<h2>Spring Concert Ushers</h2>' "$EV/T12_events_after_cancel.html" | grep -o '[0-9]* place' | grep -o '[0-9]*')
-row=$($SQL "SELECT CONCAT(status,'|',cancel_reason) FROM bookings WHERE user_id=1 AND event_id=3")
+left=$(left_of "$EV/T12_events_after_cancel.html" 'Spring Concert Ushers')
+row=$($SQL "SELECT CONCAT(status,'|',cancel_reason) FROM bookings WHERE user_id=1 AND shift_id=4")
 echo "      event 3 places left=$left; DB row: $row"
 [ "$left" = "1" ] && [ "$row" = "cancelled|Family commitment that evening" ]
-result T12 "Cancelled with reason; event 3 back with 1 place" $?
+result T12 "Withdrawn with reason; event 3 back with 1 place" $?
 
 # T13 rebook after cancel
 post u1 book.php "$EV/T13_rebook.html" "csrf=$(csrf_of u1)" "event_id=3" "shift_ids[]=4" "confirm_anyway=1"
@@ -150,40 +150,56 @@ echo "      rows|status|reason: $row"
 [ "$row" = "1|confirmed|NULL" ]
 result T13 "Rebooking reuses the same single row" $?
 
-# T14 on-time vs late cancellation (event 5 dates moved temporarily)
-$SQL "UPDATE events SET start_at = DATE_ADD(CURDATE(), INTERVAL 2 DAY) + INTERVAL 10 HOUR,
-                        end_at   = DATE_ADD(CURDATE(), INTERVAL 2 DAY) + INTERVAL 12 HOUR WHERE event_id=5"
-post u6 book.php "$TMP/b.html" "csrf=$(csrf_of u6)" "event_id=5" "confirm_anyway=1"
+# T14 on-time vs late cancellation (shift 7 moved temporarily)
+$SQL "UPDATE shifts SET start_at = DATE_ADD(CURDATE(), INTERVAL 2 DAY) + INTERVAL 10 HOUR,
+                        end_at   = DATE_ADD(CURDATE(), INTERVAL 2 DAY) + INTERVAL 12 HOUR WHERE shift_id=7"
+post u6 book.php "$TMP/b.html" "csrf=$(csrf_of u6)" "event_id=5" "shift_ids[]=7" "confirm_anyway=1"
 get u6 "cancel.php?event_id=5" "$EV/T14_ontime_form.html"
-post u6 cancel.php "$EV/T14_ontime_cancel.html" "csrf=$(token "$EV/T14_ontime_form.html")" "event_id=5" "reason=On-time test"
-a=$($SQL "SELECT is_late FROM bookings WHERE user_id=6 AND event_id=5")
-$SQL "UPDATE events SET start_at = NOW() + INTERVAL 2 HOUR, end_at = NOW() + INTERVAL 4 HOUR WHERE event_id=5"
-post u6 book.php "$TMP/b.html" "csrf=$(csrf_of u6)" "event_id=5" "confirm_anyway=1"
+post u6 cancel.php "$EV/T14_ontime_cancel.html" "csrf=$(token "$EV/T14_ontime_form.html")" "event_id=5" "shift_ids[]=7" "reason=On-time test"
+a=$($SQL "SELECT is_late FROM bookings WHERE user_id=6 AND shift_id=7")
+$SQL "UPDATE shifts SET start_at = NOW() + INTERVAL 2 HOUR, end_at = NOW() + INTERVAL 4 HOUR WHERE shift_id=7"
+post u6 book.php "$TMP/b.html" "csrf=$(csrf_of u6)" "event_id=5" "shift_ids[]=7" "confirm_anyway=1"
 get u6 "cancel.php?event_id=5" "$EV/T14_late_form.html"
-post u6 cancel.php "$EV/T14_late_cancel.html" "csrf=$(token "$EV/T14_late_form.html")" "event_id=5" "reason=Late test"
-b=$($SQL "SELECT is_late FROM bookings WHERE user_id=6 AND event_id=5")
+post u6 cancel.php "$EV/T14_late_cancel.html" "csrf=$(token "$EV/T14_late_form.html")" "event_id=5" "shift_ids[]=7" "reason=Late test"
+b=$($SQL "SELECT is_late FROM bookings WHERE user_id=6 AND shift_id=7")
 echo "      is_late on-time=$a late=$b"
 [ "$a" = "0" ] && [ "$b" = "1" ] && grep -q 'late cancellation' "$EV/T14_late_form.html"
 result T14 "is_late = 0 before the deadline, 1 after it" $?
-$SQL "UPDATE events SET start_at='2027-04-03 14:00:00', end_at='2027-04-03 20:00:00' WHERE event_id=5"
+$SQL "UPDATE shifts SET start_at='2027-04-03 14:00:00', end_at='2027-04-03 17:00:00' WHERE shift_id=7"
 
 # T15 XSS in the cancel reason (DEMO003 cancels event 1)
 login u3 DEMO003 'Demo@2026' "$TMP/l3.html"
 get u3 "cancel.php?event_id=1" "$TMP/c3.html"
 # Reason over 255 chars so the form is shown again with the typed text in it.
 long="<script>alert(1)</script>$(printf 'x%.0s' $(seq 1 240))"
-post u3 cancel.php "$EV/T15_xss.html" "csrf=$(token "$TMP/c3.html")" "event_id=1" "reason=$long"
+post u3 cancel.php "$EV/T15_xss.html" "csrf=$(token "$TMP/c3.html")" "event_id=1" "shift_ids[]=1" "reason=$long"
 grep -q '&lt;script&gt;alert(1)&lt;/script&gt;' "$EV/T15_xss.html" && ! grep -q '<script>alert(1)' "$EV/T15_xss.html"
 result T15 "Script in reason is shown as text, not run" $?
 
-# T16 cancel someone else's booking (DEMO004 tries event 3, which DEMO002 holds)
-before=$($SQL "SELECT GROUP_CONCAT(CONCAT(user_id,':',status) ORDER BY user_id) FROM bookings WHERE event_id=3")
+# T16 withdraw someone else's booking (DEMO004 tries shift 4, which DEMO002 holds)
+before=$($SQL "SELECT GROUP_CONCAT(CONCAT(user_id,':',status) ORDER BY user_id) FROM bookings WHERE shift_id=4")
 get u4 "cancel.php?event_id=3" "$EV/T16_other_booking_get.html"
-post u4 cancel.php "$EV/T16_other_booking_post.html" "csrf=$(csrf_of u4)" "event_id=3" "reason=hack"
-after=$($SQL "SELECT GROUP_CONCAT(CONCAT(user_id,':',status) ORDER BY user_id) FROM bookings WHERE event_id=3")
-echo "      event 3 bookings before=$before after=$after"
+post u4 cancel.php "$EV/T16_other_booking_post.html" "csrf=$(csrf_of u4)" "event_id=3" "shift_ids[]=4" "reason=hack"
+after=$($SQL "SELECT GROUP_CONCAT(CONCAT(user_id,':',status) ORDER BY user_id) FROM bookings WHERE shift_id=4")
+echo "      shift 4 bookings before=$before after=$after"
 [ "$before" = "$after" ] && grep -q 'No booking found' "$EV/T16_other_booking_post.html"
-result T16 "Cannot cancel a booking that is not yours" $?
+result T16 "Cannot withdraw a booking that is not yours" $?
+
+# T17 withdraw from one of two shifts (DEMO004 holds 1 and 2 from T07)
+get u4 "cancel.php?event_id=1" "$EV/T17_withdraw_form.html"
+grep -q 'value="1" checked' "$EV/T17_withdraw_form.html" && grep -q 'value="2" checked' "$EV/T17_withdraw_form.html"; pre=$?
+post u4 cancel.php "$EV/T17_withdraw_one.html" "csrf=$(token "$EV/T17_withdraw_form.html")" "event_id=1" "shift_ids[]=2" "reason=Afternoon lecture"
+row=$($SQL "SELECT GROUP_CONCAT(CONCAT(shift_id,':',status) ORDER BY shift_id) FROM bookings WHERE user_id=4 AND shift_id IN (1,2)")
+[ "$pre" = "0" ] && [ "$row" = "1:confirmed,2:cancelled" ] && grep -q 'Withdrawn from 1 shift' "$EV/T17_withdraw_one.html"
+result T17 "Withdrawing one shift keeps the other" $?
+
+# T22 partly started event: shift 1 moved into the past for DEMO004
+$SQL "UPDATE shifts SET start_at=NOW()-INTERVAL 1 HOUR, end_at=NOW()+INTERVAL 1 HOUR WHERE shift_id=1"
+get u4 "cancel.php?event_id=1&shift_id=1" "$EV/T22_started_shift.html"
+get u4 my_bookings.php "$EV/T22_my_bookings.html"
+! grep -q 'value="1"' "$EV/T22_started_shift.html" && grep -q 'Shift has started' "$EV/T22_my_bookings.html"
+result T22 "Started shift is neither offered nor withdrawable" $?
+$SQL "UPDATE shifts SET start_at='2027-03-06 08:00:00', end_at='2027-03-06 12:00:00' WHERE shift_id=1"
 
 # T18 all-or-nothing: shift 8 made full, DEMO006 picks 7 and 8
 $SQL "UPDATE shifts SET capacity=1 WHERE shift_id=8; INSERT INTO bookings (user_id,shift_id,status,booked_at) VALUES (2,8,'confirmed',NOW())"
@@ -197,8 +213,11 @@ $SQL "DELETE FROM bookings WHERE user_id=2 AND shift_id=8; UPDATE shifts SET cap
 # T19 shift from another event / junk ids
 post u6 book.php "$EV/T19_wrong_event.html" "csrf=$(csrf_of u6)" "event_id=1" "shift_ids[]=3" "shift_ids[]=abc"
 n=$($SQL "SELECT COUNT(*) FROM bookings WHERE user_id=6 AND shift_id=3")
-[ "$n" = "0" ] && grep -q 'That event is not available' "$EV/T19_wrong_event.html"
-result T19 "Shift id from another event is rejected" $?
+post u6 book.php "$EV/T19_wrong_event_only.html" "csrf=$(csrf_of u6)" "event_id=1" "shift_ids[]=3"
+n2=$($SQL "SELECT COUNT(*) FROM bookings WHERE user_id=6 AND shift_id=3")
+[ "$n" = "0" ] && [ "$n2" = "0" ] && grep -q 'That event is not available' "$EV/T19_wrong_event.html" \
+ && grep -q 'That event is not available' "$EV/T19_wrong_event_only.html"
+result T19 "Shift id from another event is rejected (with and without junk id)" $?
 
 # T20 nothing ticked
 post u6 book.php "$EV/T20_no_shift.html" "csrf=$(csrf_of u6)" "event_id=1"
