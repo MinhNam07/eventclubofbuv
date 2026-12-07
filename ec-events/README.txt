@@ -1,0 +1,60 @@
+EC Event Sign-up Website (CSCU9B3)
+==================================
+
+Plain HTML + PHP + MySQL. No CSS or JavaScript. All data is fake demo data.
+
+Requirements
+------------
+XAMPP (Windows/Mac) or MAMP (Mac): Apache, PHP 8+ and MySQL/MariaDB.
+
+Installation (about 5 minutes)
+------------------------------
+1. Copy the folder "ec-events" into htdocs (XAMPP: C:\xampp\htdocs or
+   /Applications/XAMPP/htdocs; MAMP: /Applications/MAMP/htdocs).
+2. Start Apache and MySQL.
+3. Open http://localhost/phpmyadmin -> Import -> choose database.sql -> Go.
+   This creates the database "ec_events" with 3 tables and the demo data.
+   (Warning: the script drops and recreates "ec_events" if it already exists.)
+4. Check config.php:
+     XAMPP: DB_USER 'root', DB_PASS '',     DB_PORT 3306 (default)
+     MAMP:  DB_USER 'root', DB_PASS 'root', DB_PORT 8889
+5. Open http://localhost/ec-events/login.php
+   (MAMP may use http://localhost:8888/ec-events/login.php)
+
+Without XAMPP/MAMP: with PHP 8+ and MySQL installed, import database.sql
+(mysql -uroot < database.sql), then run "php -S localhost:8000" inside this
+folder and open http://localhost:8000/login.php
+
+Demo accounts
+-------------
+Every account uses the password:  Demo@2026
+The Student ID is used as the username.
+
+  Student ID  Name               Existing booking
+  DEMO001     Demo Member One    Spring Concert Ushers
+  DEMO002     Demo Member Two    Spring Concert Ushers
+  DEMO003     Demo Member Three  Welcome Fair Crew
+  DEMO004     Demo Member Four   none
+  DEMO005     Demo Member Five   none (cancelled Spring Concert Ushers)
+  DEMO006     Demo Member Six    none
+
+"Spring Concert Ushers" is full, so it is hidden from Available events
+until someone cancels.
+
+Files
+-----
+  config.php       database settings, timezone, late-cancel hour
+  db.php           PDO connection
+  helpers.php      escaping, CSRF token, flash messages, page header/footer
+  auth.php         redirects to login.php if not logged in
+  login.php        log in with Student ID + password
+  logout.php       log out
+  events.php       upcoming events with places left, Sign up button
+  book.php         clash warning + booking transaction
+  my_bookings.php  member's confirmed bookings, Cancel link
+  cancel.php       cancel with a required reason (late flag after 21:00 the day before)
+  database.sql     schema + demo data
+
+Online demo
+-----------
+(link here if deployed)

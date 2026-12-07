@@ -1,0 +1,172 @@
+#!/bin/bash
+# Automated run of test cases T01–T16 against the local site.
+# Needs: PHP server on localhost:8000 serving ec-events/, MySQL root without password.
+# Saves every HTML response to tests/evidence/ and prints PASS/FAIL per test.
+
+BASE="http://localhost:8000"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+EV="$ROOT/tests/evidence"
+TMP="$(mktemp -d)"
+SQL="mysql -uroot ec_events -N -B -e"
+PASS=0; FAIL=0
+
+rm -rf "$EV"; mkdir -p "$EV"
+mysql -uroot < "$ROOT/ec-events/database.sql"   # start from clean data
+
+result() {   # result ID "description" condition(0/1)
+  if [ "$3" = "0" ]; then echo "PASS  $1  $2"; PASS=$((PASS+1)); else echo "FAIL  $1  $2"; FAIL=$((FAIL+1)); fi
+}
+jar() { echo "$TMP/$1.jar"; }
+token() { grep -o 'name="csrf" value="[^"]*"' "$1" | head -1 | sed 's/.*value="//;s/"$//'; }
+get() {   # get JAR PATH OUTFILE
+  curl -s -L -b "$(jar $1)" -c "$(jar $1)" "$BASE/$2" -o "$3"
+}
+post() {  # post JAR PATH OUTFILE field=value ...
+  local j=$1 p=$2 o=$3; shift 3
+  local args=()
+  for kv in "$@"; do args+=(--data-urlencode "$kv"); done
+  curl -s -L -b "$(jar $j)" -c "$(jar $j)" "${args[@]}" "$BASE/$p" -o "$o"
+}
+login() { # login JAR STUDENT_ID PASSWORD OUTFILE
+  get "$1" login.php "$TMP/l.html"
+  post "$1" login.php "$4" "csrf=$(token "$TMP/l.html")" "student_id=$2" "password=$3"
+}
+csrf_of() { get "$1" events.php "$TMP/t_$1.html"; token "$TMP/t_$1.html"; }
+has() { grep -q -- "$2" "$1"; echo $?; }
+hasnot() { grep -q -- "$2" "$1"; [ $? -eq 0 ] && echo 1 || echo 0; }
+
+# T01 correct login
+login u4 DEMO004 'Demo@2026' "$EV/T01_login_ok.html"
+result T01 "Correct login reaches Available events" "$(has "$EV/T01_login_ok.html" '<h1>Available events</h1>')"
+
+# T02 wrong password
+login x DEMO004 'wrong' "$EV/T02_wrong_password.html"
+result T02 "Wrong password shows generic error" "$(has "$EV/T02_wrong_password.html" 'Incorrect Student ID or password')"
+
+# T03 unknown student id
+login y XYZ999 'Demo@2026' "$EV/T03_unknown_id.html"
+result T03 "Unknown Student ID shows the same error" "$(has "$EV/T03_unknown_id.html" 'Incorrect Student ID or password')"
+
+# T04 not logged in
+curl -s -o /dev/null -w '%{redirect_url}' "$BASE/events.php" > "$TMP/r"
+curl -s -L "$BASE/events.php" -o "$EV/T04_not_logged_in.html"
+grep -q 'login.php$' "$TMP/r"; result T04 "events.php without login redirects to login.php ($(cat $TMP/r))" $?
+
+# T05 full event hidden
+cp "$EV/T01_login_ok.html" "$EV/T05_full_event_hidden.html"
+result T05 "Spring Concert Ushers (full) not listed" "$(hasnot "$EV/T05_full_event_hidden.html" 'Spring Concert Ushers')"
+
+# T06 places left match DB
+ok=0
+for id in 1 2 4 5; do
+  title=$($SQL "SELECT title FROM events WHERE event_id=$id")
+  left=$($SQL "SELECT capacity-(SELECT COUNT(*) FROM bookings WHERE event_id=$id AND status='confirmed') FROM events WHERE event_id=$id")
+  page=$(grep -A6 "<h2>$title</h2>" "$EV/T01_login_ok.html" | grep -o '[0-9]* place' | grep -o '[0-9]*')
+  echo "      event $id: page=$page db=$left"
+  [ "$page" = "$left" ] || ok=1
+done
+result T06 "Places left on page match SELECT COUNT(*)" $ok
+
+# T07 successful booking (DEMO004, event 1: 9 -> 8)
+post u4 book.php "$EV/T07_booking_ok.html" "csrf=$(csrf_of u4)" "event_id=1"
+get u4 events.php "$EV/T07_events_after.html"
+left=$(grep -A6 '<h2>Welcome Fair Crew</h2>' "$EV/T07_events_after.html" | grep -o '[0-9]* place' | grep -o '[0-9]*')
+echo "      places left now: $left"
+[ "$left" = "8" ] && grep -q 'Welcome Fair Crew' "$EV/T07_booking_ok.html" && grep -q 'Booking confirmed' "$EV/T07_booking_ok.html"
+result T07 "Booking confirmed, 9 -> 8 places, shown in My bookings" $?
+
+# T08 resubmit the same booking
+post u4 book.php "$EV/T08_duplicate.html" "csrf=$(csrf_of u4)" "event_id=1"
+n=$($SQL "SELECT COUNT(*) FROM bookings WHERE user_id=4 AND event_id=1")
+echo "      rows for (DEMO004, event 1): $n"
+[ "$n" = "1" ] && grep -q 'already booked' "$EV/T08_duplicate.html"
+result T08 "Resubmitting does not create a second row" $?
+
+# T09 race for the last place (event 2, capacity 1)
+sed -i '' "s/define('RACE_TEST_DELAY', 0);/define('RACE_TEST_DELAY', 5);/" "$ROOT/ec-events/config.php"
+login u6 DEMO006 'Demo@2026' "$TMP/l6.html"
+t4=$(csrf_of u4); t6=$(csrf_of u6)
+post u4 book.php "$EV/T09_race_DEMO004.html" "csrf=$t4" "event_id=2" &
+sleep 1
+post u6 book.php "$EV/T09_race_DEMO006.html" "csrf=$t6" "event_id=2" &
+wait
+sed -i '' "s/define('RACE_TEST_DELAY', 5);/define('RACE_TEST_DELAY', 0);/" "$ROOT/ec-events/config.php"
+n=$($SQL "SELECT COUNT(*) FROM bookings WHERE event_id=2 AND status='confirmed'")
+winners=$(grep -l 'Booking confirmed' "$EV"/T09_race_*.html | wc -l | tr -d ' ')
+losers=$(grep -l 'just become full' "$EV"/T09_race_*.html | wc -l | tr -d ' ')
+echo "      confirmed rows=$n winners=$winners losers=$losers"
+[ "$n" = "1" ] && [ "$winners" = "1" ] && [ "$losers" = "1" ]
+result T09 "Only one of two simultaneous bookings gets the last place" $?
+
+# T10 clash warning (DEMO001 books event 4, overlaps event 3)
+login u1 DEMO001 'Demo@2026' "$TMP/l1.html"
+post u1 book.php "$EV/T10_clash_warning.html" "csrf=$(csrf_of u1)" "event_id=4"
+w=$(has "$EV/T10_clash_warning.html" 'Confirm anyway')
+post u1 book.php "$EV/T10_confirm_anyway.html" "csrf=$(csrf_of u1)" "event_id=4" "confirm_anyway=1"
+s=$($SQL "SELECT status FROM bookings WHERE user_id=1 AND event_id=4")
+[ "$w" = "0" ] && grep -q 'Spring Concert Ushers' "$EV/T10_clash_warning.html" && [ "$s" = "confirmed" ]
+result T10 "Clash warning shown; Confirm anyway books it" $?
+
+# T11 cancel without a reason
+get u1 "cancel.php?event_id=3" "$EV/T11_cancel_form.html"
+post u1 cancel.php "$EV/T11_empty_reason.html" "csrf=$(token "$EV/T11_cancel_form.html")" "event_id=3" "reason=   "
+s=$($SQL "SELECT status FROM bookings WHERE user_id=1 AND event_id=3")
+grep -q 'Please give a reason' "$EV/T11_empty_reason.html" && [ "$s" = "confirmed" ]
+result T11 "Empty reason rejected, booking kept" $?
+
+# T12 successful cancel; event 3 reappears with 1 place
+post u1 cancel.php "$EV/T12_cancel_ok.html" "csrf=$(token "$EV/T11_cancel_form.html")" "event_id=3" "reason=Family commitment that evening"
+get u4 events.php "$EV/T12_events_after_cancel.html"
+left=$(grep -A6 '<h2>Spring Concert Ushers</h2>' "$EV/T12_events_after_cancel.html" | grep -o '[0-9]* place' | grep -o '[0-9]*')
+row=$($SQL "SELECT CONCAT(status,'|',cancel_reason) FROM bookings WHERE user_id=1 AND event_id=3")
+echo "      event 3 places left=$left; DB row: $row"
+[ "$left" = "1" ] && [ "$row" = "cancelled|Family commitment that evening" ]
+result T12 "Cancelled with reason; event 3 back with 1 place" $?
+
+# T13 rebook after cancel
+post u1 book.php "$EV/T13_rebook.html" "csrf=$(csrf_of u1)" "event_id=3" "confirm_anyway=1"
+row=$($SQL "SELECT CONCAT(COUNT(*),'|',MAX(status),'|',IFNULL(MAX(cancel_reason),'NULL')) FROM bookings WHERE user_id=1 AND event_id=3")
+echo "      rows|status|reason: $row"
+[ "$row" = "1|confirmed|NULL" ]
+result T13 "Rebooking reuses the same single row" $?
+
+# T14 on-time vs late cancellation (event 5 dates moved temporarily)
+$SQL "UPDATE events SET start_at = DATE_ADD(CURDATE(), INTERVAL 2 DAY) + INTERVAL 10 HOUR,
+                        end_at   = DATE_ADD(CURDATE(), INTERVAL 2 DAY) + INTERVAL 12 HOUR WHERE event_id=5"
+post u6 book.php "$TMP/b.html" "csrf=$(csrf_of u6)" "event_id=5" "confirm_anyway=1"
+get u6 "cancel.php?event_id=5" "$EV/T14_ontime_form.html"
+post u6 cancel.php "$EV/T14_ontime_cancel.html" "csrf=$(token "$EV/T14_ontime_form.html")" "event_id=5" "reason=On-time test"
+a=$($SQL "SELECT is_late FROM bookings WHERE user_id=6 AND event_id=5")
+$SQL "UPDATE events SET start_at = NOW() + INTERVAL 2 HOUR, end_at = NOW() + INTERVAL 4 HOUR WHERE event_id=5"
+post u6 book.php "$TMP/b.html" "csrf=$(csrf_of u6)" "event_id=5" "confirm_anyway=1"
+get u6 "cancel.php?event_id=5" "$EV/T14_late_form.html"
+post u6 cancel.php "$EV/T14_late_cancel.html" "csrf=$(token "$EV/T14_late_form.html")" "event_id=5" "reason=Late test"
+b=$($SQL "SELECT is_late FROM bookings WHERE user_id=6 AND event_id=5")
+echo "      is_late on-time=$a late=$b"
+[ "$a" = "0" ] && [ "$b" = "1" ] && grep -q 'late cancellation' "$EV/T14_late_form.html"
+result T14 "is_late = 0 before the deadline, 1 after it" $?
+$SQL "UPDATE events SET start_at='2027-04-03 14:00:00', end_at='2027-04-03 20:00:00' WHERE event_id=5"
+
+# T15 XSS in the cancel reason (DEMO003 cancels event 1)
+login u3 DEMO003 'Demo@2026' "$TMP/l3.html"
+get u3 "cancel.php?event_id=1" "$TMP/c3.html"
+# Reason over 255 chars so the form is shown again with the typed text in it.
+long="<script>alert(1)</script>$(printf 'x%.0s' $(seq 1 240))"
+post u3 cancel.php "$EV/T15_xss.html" "csrf=$(token "$TMP/c3.html")" "event_id=1" "reason=$long"
+grep -q '&lt;script&gt;alert(1)&lt;/script&gt;' "$EV/T15_xss.html" && ! grep -q '<script>alert(1)' "$EV/T15_xss.html"
+result T15 "Script in reason is shown as text, not run" $?
+
+# T16 cancel someone else's booking (DEMO004 tries event 3, which DEMO002 holds)
+before=$($SQL "SELECT GROUP_CONCAT(CONCAT(user_id,':',status) ORDER BY user_id) FROM bookings WHERE event_id=3")
+get u4 "cancel.php?event_id=3" "$EV/T16_other_booking_get.html"
+post u4 cancel.php "$EV/T16_other_booking_post.html" "csrf=$(csrf_of u4)" "event_id=3" "reason=hack"
+after=$($SQL "SELECT GROUP_CONCAT(CONCAT(user_id,':',status) ORDER BY user_id) FROM bookings WHERE event_id=3")
+echo "      event 3 bookings before=$before after=$after"
+[ "$before" = "$after" ] && grep -q 'No booking found' "$EV/T16_other_booking_post.html"
+result T16 "Cannot cancel a booking that is not yours" $?
+
+echo
+echo "Passed: $PASS   Failed: $FAIL"
+mysql -uroot < "$ROOT/ec-events/database.sql"   # leave clean data behind
+grep -q "RACE_TEST_DELAY', 0" "$ROOT/ec-events/config.php" && echo "config.php RACE_TEST_DELAY reset to 0"
+rm -rf "$TMP"

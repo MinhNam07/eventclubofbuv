@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My bookings | EC Events</title>
+</head>
+<body>
+<nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php" aria-current="page">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member One)</a></nav>
+<hr>
+<main>
+<h1>My bookings</h1>
+<p role="status"><strong>Booking cancelled.</strong></p><table border="1" cellpadding="6">
+  <tr><th>Event</th><th>When</th><th>Where</th><th>Cancellation</th></tr>
+    <tr>
+    <td>Photography Workshop Helpers</td>
+    <td>Sat 20 Mar 2027, 19:00–21:00</td>
+    <td>Room B201</td>
+    <td>
+              <a href="cancel.php?event_id=4" aria-label="Cancel booking: Photography Workshop Helpers">Cancel</a><br>
+        <small>Cancel before 21:00 on 19 Mar 2027          to avoid a late cancellation.</small>
+          </td>
+  </tr>
+  </table>
+
+</main>
+</body>
+</html>

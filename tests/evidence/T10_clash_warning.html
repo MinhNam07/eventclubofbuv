@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time clash | EC Events</title>
+</head>
+<body>
+<nav aria-label="Main"><a href="events.php">Available events</a> <span aria-hidden="true">|</span> <a href="my_bookings.php">My bookings</a> <span aria-hidden="true">|</span> <a href="logout.php">Log out (Demo Member One)</a></nav>
+<hr>
+<main>
+<h1>Time clash</h1>
+<p><strong>Photography Workshop Helpers</strong> (Sat 20 Mar 2027, 19:00–21:00)
+   overlaps with an event you are already booked on:</p>
+<ul>
+      <li>Spring Concert Ushers: Sat 20 Mar 2027, 18:00–22:00</li>
+  </ul>
+<p>Do you still want to sign up?</p>
+<form method="post" action="book.php">
+  <input type="hidden" name="csrf" value="727c192a8e0088e4bbf9ecab42361c5dd29f14ed802505ae62eb653313a65d74">  <input type="hidden" name="event_id" value="4">
+  <input type="hidden" name="confirm_anyway" value="1">
+  <button type="submit">Confirm anyway</button>
+</form>
+<p><a href="events.php">Go back</a></p>
+
+</main>
+</body>
+</html>

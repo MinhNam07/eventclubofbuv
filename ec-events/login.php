@@ -1,0 +1,48 @@
+<?php
+require_once __DIR__ . '/helpers.php';
+
+if (!empty($_SESSION['user_id'])) {
+    redirect('events.php');
+}
+
+$error = '';
+$student_id = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    check_csrf();
+    $student_id = trim((string) ($_POST['student_id'] ?? ''));
+    $password   = (string) ($_POST['password'] ?? '');
+
+    $stmt = db()->prepare('SELECT user_id, password_hash, full_name FROM users WHERE student_id = ?');
+    $stmt->execute([$student_id]);
+    $user = $stmt->fetch();
+
+    if ($user && password_verify($password, $user['password_hash'])) {
+        session_regenerate_id(true);   // new session id after login (prevents session fixation)
+        $_SESSION['user_id']   = (int) $user['user_id'];
+        $_SESSION['full_name'] = $user['full_name'];
+        redirect('events.php');
+    }
+    // Same message whether the ID or the password was wrong.
+    $error = 'Incorrect Student ID or password.';
+}
+
+page_header('EC member login');
+show_flash();
+if ($error !== '') {
+    show_error($error);
+}
+?>
+<form method="post" action="login.php">
+  <?= csrf_field() ?>
+  <p>
+    <label for="student_id">Student ID</label><br>
+    <input type="text" id="student_id" name="student_id" value="<?= e($student_id) ?>" autocomplete="username" required autofocus<?= $error !== '' ? ' aria-describedby="form-error" aria-invalid="true"' : '' ?>>
+  </p>
+  <p>
+    <label for="password">Password</label><br>
+    <input type="password" id="password" name="password" autocomplete="current-password" required<?= $error !== '' ? ' aria-describedby="form-error" aria-invalid="true"' : '' ?>>
+  </p>
+  <p><button type="submit">Log in</button></p>
+</form>
+<?php page_footer();
