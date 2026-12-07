@@ -32,20 +32,42 @@ Mọi số liệu, tên bảng, câu SQL và kết quả test bên dưới đề
 | Deploy | **Không deploy.** Chạy local (XAMPP/MAMP hoặc `php -S`). Phần Data Management viết theo giả định "nếu deploy". |
 | Ngôn ngữ | UK English. |
 
-### Ảnh cần chụp (quan trọng)
+### Ảnh cho report (đã chụp lại ngày 07/12/2026)
 
-Tất cả ảnh trong `tests/evidence/png/` được chụp từ **bản cũ** (trước khi có chia ca), giao diện không còn khớp. **Phải chụp lại.** Cách nhanh: chạy `bash tests/run_tests.sh`, mở các file `tests/evidence/T*.html` trong trình duyệt và chụp. Nhớ chạy `git checkout -- tests/evidence/png` sau đó nếu muốn giữ ảnh cũ.
+Mọi ảnh đều chụp từ bản hiện tại (chia ca), bằng Chrome headless, khổ rộng 1000px ở độ phân giải 2x. Các ảnh dùng cho report nằm trong thư mục `Anh_report/`:
 
-Gợi ý 6 ảnh cho report:
-1. `T01_login_ok.html` — danh sách sự kiện sau khi đăng nhập (có "places left").
-2. `T02_wrong_password.html` — lỗi đăng nhập chung.
-3. `T21_details_two_shifts.html` — trang chi tiết với checkbox chọn ca.
-4. `T09_race_DEMO006.html` (hoặc DEMO004, xem file nào thua) — người đến sau nhận thông báo "just became full".
-5. `T10_clash_warning.html` — cảnh báo trùng giờ + nút Confirm anyway.
-6. `T12_cancel_ok.html` hoặc `T22_my_bookings.html` — hủy thành công / My bookings.
-(Tùy chọn) `T24_activate_ok.html` — kích hoạt tài khoản.
+| File | Nội dung | Caption gợi ý |
+|---|---|---|
+| `Fig4_events_list_T01.png` | Danh sách sự kiện sau khi đăng nhập | Figure 4: Available events with places left (T01). |
+| `Fig5_wrong_password_T02.png` | Lỗi đăng nhập chung | Figure 5: Generic error for a wrong password (T02). |
+| `Fig6_event_details_T21.png` | Trang chi tiết, chọn ca bằng checkbox | Figure 6: Choosing shifts on the event details page (T21). |
+| `Fig7_last_place_taken_T09.png` | Người đến sau bị báo hết chỗ | Figure 7: The second member is told the last place has gone (T09). |
+| `Fig8_clash_warning_T10.png` | Cảnh báo trùng giờ + Confirm anyway | Figure 8: Time clash warning (T10). |
+| `Fig9_withdrawn_T12.png` | Hủy xong, Spring Concert hiện lại với 1 chỗ | Figure 9: After withdrawing, the event reappears with one place (T12). |
+| `Fig10_my_bookings_T22.png` | My bookings; một ca đã bắt đầu không hủy được | Figure 10: My bookings; a started shift can no longer be withdrawn (T22). |
+| `Fig11_activation_T24.png` | Kích hoạt tài khoản, lời chào | Figure 11: Setting a first password (T24). (Tùy chọn) |
+
+Đề nói chỉ dùng "a small number of screenshots", nên chọn khoảng 5–6 ảnh. Nếu cần cắt bớt thì bỏ Fig5 và Fig11 trước.
+Lưu ý Fig10: ca đầu có ngày 07/12/2026 vì test T22 tạm dời ca đó về quá khứ để kiểm tra luật "ca đã bắt đầu thì không hủy được". Caption nên nói rõ điều này.
+Ảnh của tất cả các test (T01–T31) nằm trong `tests/evidence/png/`. Muốn chụp lại thì chạy lại lệnh ghi ở cuối file này.
 
 Sơ đồ: các khối ` ```mermaid ` dưới đây dán vào https://mermaid.live để xuất PNG, hoặc vẽ lại bằng draw.io / dbdiagram.io.
+
+### Hình thức report
+
+Đề **không quy định** font, cỡ chữ, số trang, số chữ hay cách trích dẫn. Đề chỉ yêu cầu:
+- Đủ 6 phần theo đúng tên trong đề (Use Case, Architecture Design, Database Design, Implementation, Testing, Data Management Considerations).
+- Use Case không có chi tiết kỹ thuật, có cả kết quả thành công và thất bại.
+- Architecture Design có sơ đồ; Database Design có ER diagram.
+- Implementation chỉ mô tả mức tổng quát, kèm một vài đoạn code ngắn (ví dụ một câu SQL và một hai dòng PHP).
+- Testing chỉ dùng một số ít ảnh chụp màn hình.
+
+Gợi ý cho gọn và dễ chấm (đây là đề xuất, không phải yêu cầu):
+- Trang đầu: tên module, tên bài, student ID của bạn, ngày nộp.
+- Đánh số đề mục 1–6 theo thứ tự của đề, đánh số và ghi caption cho hình (Figure 1, 2, …).
+- Code đặt trong khung chữ đơn cách (monospace), mỗi đoạn không quá khoảng 10 dòng.
+- Font 11–12pt, xuất ra PDF để không bị lệch định dạng.
+- Nếu trích dẫn luật (UK GDPR, Data Protection Act 2018) thì thêm mục References ngắn ở cuối.
 
 ### Bạn phải tự làm / kiểm tra
 
@@ -301,7 +323,7 @@ Tests T01–T13 and T17–T21 follow the use case (main and alternative flows). 
 | T29 | Open Set your password while logged in | Redirect to events | Pass |
 | T30 | Submit Set your password without the CSRF token | Refused ("form has expired") | Pass |
 
-**[TODO: insert 4–6 screenshots here, with a one-line caption each — see section 0.]**
+**[TODO: insert 5–6 screenshots from `Anh_report/` here, with the captions suggested in section 0.]**
 
 ## 6. Data Management Considerations (~600 words)
 
@@ -324,3 +346,14 @@ If the website were deployed for EC, it would hold personal data: names, Student
 - **Fairness of the late flag:** Late cancellations are recorded. EC should tell members how this record is used and not use it to penalise someone who withdrew because of illness or an emergency.
 - **Rights of members:** Members have the right to access, correct and delete their data. EC needs a simple way to handle these requests, for example exporting or deleting one member's rows.
 - **Demo data:** All data in the submitted database is fictional (DEMO001–DEMO008), so no real personal data was processed during development or testing.
+
+---
+
+### Lệnh chụp lại ảnh (khi sửa code)
+
+```bash
+bash tests/run_tests.sh
+C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+for f in tests/evidence/T*.html; do "$C" --headless --hide-scrollbars --force-device-scale-factor=2 --window-size=1000,900 --screenshot="$PWD/tests/evidence/png/$(basename "$f" .html).png" "file://$PWD/$f"; done
+```
+(Lệnh trên dùng chiều cao cố định 900px. Lần chụp ngày 07/12 đo chiều cao từng trang trước khi chụp để không thừa khoảng trắng.)
