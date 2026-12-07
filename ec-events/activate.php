@@ -17,8 +17,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($password !== $confirm) {
         $error = 'Passwords do not match.';
-    } elseif (strlen($password) < 8) {
+    } elseif (str_contains($password, "\0")) {
+        // password_hash() refuses a NUL byte; a browser cannot send one, a crafted request can.
+        $error = 'Password contains an invalid character.';
+    } elseif (mb_strlen($password, 'UTF-8') < 8) {   // count characters, not bytes (é is 2 bytes)
         $error = 'Password must be at least 8 characters.';
+    } elseif (trim($password) === '') {
+        $error = 'Password cannot be only spaces.';
+    } elseif (strlen($password) > 72) {
+        // bcrypt only uses the first 72 bytes, so anything longer would be silently cut.
+        $error = 'Password must be 72 characters or fewer (an accented letter counts as two).';
     } else {
         // Only a listed member whose password is still empty can be activated.
         // One conditional UPDATE: if two people try the same ID at once, only one wins.

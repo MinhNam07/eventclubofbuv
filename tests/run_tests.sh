@@ -1,5 +1,5 @@
 #!/bin/bash
-# Automated run of test cases T01–T30 against the local site.
+# Automated run of test cases T01–T31 against the local site.
 # Needs: PHP server on localhost:8000 serving ec-events/, MySQL root without password.
 # Saves every HTML response to tests/evidence/ and prints PASS/FAIL per test.
 
@@ -270,6 +270,21 @@ n=$($SQL "SELECT COUNT(*) FROM users WHERE student_id='DEMO008' AND password_has
 [ "$n" = "1" ] && grep -q 'Passwords do not match' "$EV/T27_mismatch.html" \
  && grep -q 'at least 8 characters' "$EV/T27_too_short.html"
 result T27 "Mismatch and short password rejected; DEMO008 still not activated" $?
+
+# T31 password hardening (DEMO008 is still not activated here)
+get h8 activate.php "$TMP/h.html"
+curl -s -L -b "$(jar h8)" -c "$(jar h8)" --data "csrf=$(token "$TMP/h.html")&student_id=DEMO008&password=abcdefgh%00&password_confirm=abcdefgh%00" "$BASE/activate.php" -o "$EV/T31_nul_byte.html"
+long=$(printf 'a%.0s' $(seq 73))
+activate h8 DEMO008 "$long" "$long" "$EV/T31_too_long.html"
+activate h8 DEMO008 'ééééééé' 'ééééééé' "$EV/T31_multibyte_short.html"
+activate h8 DEMO008 '        ' '        ' "$EV/T31_only_spaces.html"
+n=$($SQL "SELECT COUNT(*) FROM users WHERE student_id='DEMO008' AND password_hash IS NULL")
+[ "$n" = "1" ] \
+ && grep -q 'invalid character' "$EV/T31_nul_byte.html" && ! grep -qE 'Fatal|ValueError' "$EV/T31_nul_byte.html" \
+ && grep -q '72 characters or fewer' "$EV/T31_too_long.html" \
+ && grep -q 'at least 8 characters' "$EV/T31_multibyte_short.html" \
+ && grep -q 'cannot be only spaces' "$EV/T31_only_spaces.html"
+result T31 "NUL byte, over 72 bytes, 7 accented letters and only spaces are all rejected" $?
 
 # T28 surrounding spaces in the Student ID are ignored
 activate s8 ' DEMO008 ' 'Spaces#888' 'Spaces#888' "$EV/T28_trimmed_id.html"

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set your password | EC Events</title>
+</head>
+<body>
+<main>
+<h1>Set your password</h1>
+<p id="form-error" role="alert"><strong>Password contains an invalid character.</strong></p><p>First time here? If your Student ID is on the EC member list, choose a password to activate your account.</p>
+<form method="post" action="activate.php">
+  <input type="hidden" name="csrf" value="9bb5a7ad91582e24ed4b5ceb86ea9a1dfe0b15bff4afd6bcd3431fd7c754b618">  <p>
+    <label for="student_id">Student ID</label><br>
+    <input type="text" id="student_id" name="student_id" value="DEMO008" autocomplete="username" required autofocus aria-describedby="form-error" aria-invalid="true">
+  </p>
+  <p>
+    <label for="password">New password (at least 8 characters)</label><br>
+    <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required aria-describedby="form-error" aria-invalid="true">
+  </p>
+  <p>
+    <label for="password_confirm">Confirm new password</label><br>
+    <input type="password" id="password_confirm" name="password_confirm" autocomplete="new-password" minlength="8" required aria-describedby="form-error" aria-invalid="true">
+  </p>
+  <p><button type="submit">Set password</button></p>
+</form>
+<p>Already have a password? <a href="login.php">Log in</a></p>
+
+</main>
+</body>
+</html>
