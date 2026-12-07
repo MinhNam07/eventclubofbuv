@@ -69,6 +69,39 @@ function format_when(string $start, string $end): string
     return $s->format('D j M Y, H:i') . ' – ' . $f->format('D j M Y, H:i');
 }
 
+// Example: "14:00–17:00" (same day) or the full multi-day form from format_when().
+function format_shift(string $start, string $end): string
+{
+    $s = new DateTime($start);
+    $f = new DateTime($end);
+    if ($s->format('Y-m-d') === $f->format('Y-m-d')) {
+        return $s->format('H:i') . '–' . $f->format('H:i');
+    }
+    return format_when($start, $end);
+}
+
+// "8 shift places left" for events with several shifts, "3 places left" otherwise.
+function places_label(int $n, bool $multi): string
+{
+    return $n . ($multi ? ' shift ' : ' ') . ($n === 1 ? 'place' : 'places') . ' left';
+}
+
+// Remember which shifts were ticked so the details page can tick them again once.
+function keep_choice(int $event_id, array $shift_ids): void
+{
+    $_SESSION['choice'] = ['event_id' => $event_id, 'shift_ids' => array_values(array_map('intval', $shift_ids))];
+}
+
+function take_choice(int $event_id): array
+{
+    $c = $_SESSION['choice'] ?? null;
+    unset($_SESSION['choice']);
+    if (!is_array($c) || (int) ($c['event_id'] ?? 0) !== $event_id) {
+        return [];
+    }
+    return array_map('intval', (array) ($c['shift_ids'] ?? []));
+}
+
 // Late-cancellation deadline: 21:00 on the day before the event starts.
 function late_deadline(string $start): DateTime
 {

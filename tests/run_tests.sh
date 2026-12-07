@@ -34,6 +34,7 @@ login() { # login JAR STUDENT_ID PASSWORD OUTFILE
 csrf_of() { get "$1" events.php "$TMP/t_$1.html"; token "$TMP/t_$1.html"; }
 has() { grep -q -- "$2" "$1"; echo $?; }
 hasnot() { grep -q -- "$2" "$1"; [ $? -eq 0 ] && echo 1 || echo 0; }
+left_of() { grep -A8 "<h2>$2</h2>" "$1" | grep -oE '[0-9]+ (shift )?places? left' | grep -oE '^[0-9]+'; }
 
 # T01 correct login
 login u4 DEMO004 'Demo@2026' "$EV/T01_login_ok.html"
@@ -54,14 +55,18 @@ grep -q 'login.php$' "$TMP/r"; result T04 "events.php without login redirects to
 
 # T05 full event hidden
 cp "$EV/T01_login_ok.html" "$EV/T05_full_event_hidden.html"
-result T05 "Spring Concert Ushers (full) not listed" "$(hasnot "$EV/T05_full_event_hidden.html" 'Spring Concert Ushers')"
+result T05 "Full Spring Concert Ushers hidden for DEMO004" "$(hasnot "$EV/T05_full_event_hidden.html" 'Spring Concert Ushers')"
+login u1 DEMO001 'Demo@2026' "$EV/T05_registered_full.html"
+grep -A10 '<h2>Spring Concert Ushers</h2>' "$EV/T05_registered_full.html" | grep -q 'Registered' && \
+grep -A10 '<h2>Spring Concert Ushers</h2>' "$EV/T05_registered_full.html" | grep -q 'cancel.php?event_id=3'
+result T05b "Full event still listed for DEMO001 with Registered + Withdraw" $?
 
 # T06 places left match DB
 ok=0
 for id in 1 2 4 5; do
   title=$($SQL "SELECT title FROM events WHERE event_id=$id")
-  left=$($SQL "SELECT capacity-(SELECT COUNT(*) FROM bookings WHERE event_id=$id AND status='confirmed') FROM events WHERE event_id=$id")
-  page=$(grep -A6 "<h2>$title</h2>" "$EV/T01_login_ok.html" | grep -o '[0-9]* place' | grep -o '[0-9]*')
+  left=$($SQL "SELECT SUM(s.capacity-(SELECT COUNT(*) FROM bookings b WHERE b.shift_id=s.shift_id AND b.status='confirmed')) FROM shifts s WHERE s.event_id=$id AND s.start_at>NOW()")
+  page=$(left_of "$EV/T01_login_ok.html" "$title")
   echo "      event $id: page=$page db=$left"
   [ "$page" = "$left" ] || ok=1
 done
