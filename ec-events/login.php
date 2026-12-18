@@ -47,4 +47,10 @@ if ($error !== '') {
   <p><button type="submit">Log in</button></p>
 </form>
 <p>First time? <a href="activate.php">Set your password</a></p>
+<?php if (is_file(__DIR__ . '/demo_note.php')): // only on the hosted demo copy ?>
+<h2>Demo accounts</h2>
+<p>Log in with Student ID <strong>DEMO001</strong> and password <strong>Demo@2026</strong>.
+DEMO002 to DEMO006 use the same password. DEMO007 and DEMO008 have not set a password yet:
+use "Set your password" with one of them to try first-time activation.</p>
+<?php endif; ?>
 <?php page_footer();
