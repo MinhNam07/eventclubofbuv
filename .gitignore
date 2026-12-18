@@ -7,3 +7,4 @@ report_build/node_modules/
 Nop_bai/
 ~$*
 *.tmp.docx
+deploy/htdocs/

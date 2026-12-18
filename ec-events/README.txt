@@ -59,6 +59,10 @@ Files
   cancel.php       withdraw from chosen shifts with a required reason (late flag after 21:00 the day before)
   database.sql     schema + demo data
 
+Online demo
+-----------
+http://eventclubofbuv.infinityfree.io  (same demo data; log in as DEMO001 / Demo@2026)
+
 Tests
 -----
 tests/run_tests.sh (in the zip, next to this folder) re-imports database.sql and runs

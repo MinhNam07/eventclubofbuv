@@ -47,7 +47,7 @@ The website uses a three-tier client–server architecture (Figure 1). The **web
 
 ![Figure 1: Architecture and flow of data and commands.](Anh_report/Fig1_architecture.png)
 
-The site was developed and tested locally with PHP's built-in server (`php -S`) and MySQL 8.4; the README in the zip archive also explains how to run it under XAMPP or MAMP. Section 6 discusses what would change if it were deployed publicly.
+The site was developed and tested locally with PHP's built-in server (`php -S`) and MySQL 8.4; the README in the zip archive also explains how to run it under XAMPP or MAMP. A copy with the same demo data runs on free hosting at http://eventclubofbuv.infinityfree.io (log in as `DEMO001` / `Demo@2026`); Section 6 discusses what a real deployment for EC would need.
 
 A PHP session links requests from the same browser. After a successful login the server stores the member's `user_id` in the session, which is kept on the server and identified by a cookie. Every protected page includes `auth.php` first, which sends anyone without a session back to the login page.
 
