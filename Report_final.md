@@ -3,7 +3,7 @@
 **CSCU9B3 PHP Assessment 2026**
 
 Student ID: 30066857
-Date of submission: [TODO: date]
+Date of submission: 18 December 2026
 Word count: {{WORDCOUNT}} (excluding code, tables, figure captions and references)
 AI use: described in the attached AI coversheet
 
@@ -47,7 +47,7 @@ The website uses a three-tier client–server architecture (Figure 1). The **web
 
 ![Figure 1: Architecture and flow of data and commands.](Anh_report/Fig1_architecture.png)
 
-The site was developed and tested locally with PHP's built-in server (`php -S`) and MySQL 8.4; the README in the zip archive also explains how to run it under XAMPP or MAMP. A copy with the same demo data runs on free hosting at http://eventclubofbuv.infinityfree.io (log in as `DEMO001` / `Demo@2026`); Section 6 discusses what a real deployment for EC would need.
+The site was developed and tested locally with PHP's built-in server (`php -S`) and MySQL 8.4; the README in the zip archive also explains how to run it under XAMPP or MAMP. A copy with the same demo data runs on free hosting (InfinityFree: Apache, PHP and MySQL) at https://eventclubofbuv.infinityfree.io (log in as `DEMO001` / `Demo@2026`); Section 6 discusses what a real deployment for EC would need.
 
 A PHP session links requests from the same browser. After a successful login the server stores the member's `user_id` in the session, which is kept on the server and identified by a cookie. Every protected page includes `auth.php` first, which sends anyone without a session back to the login page.
 
@@ -252,10 +252,10 @@ If the website were deployed for EC, it would hold personal data: names, Student
 ### Technical considerations
 - **Passwords:** Passwords are stored only as bcrypt hashes (`password_hash`) and checked with `password_verify`, so a stolen copy of the database does not reveal them. Bcrypt only uses the first 72 bytes of a password, so longer passwords are refused when they are set rather than silently cut.
 - **Injection and scripting:** All SQL uses prepared statements, so user input cannot change a query. All output is escaped, so a cancellation reason containing `<script>` is displayed as text rather than run (T15).
-- **Sessions and forms:** The session ID is renewed at login, and every form carries a CSRF token, so another website cannot submit forms on a member's behalf. A deployed site would also need HTTPS, so that passwords and session cookies are not sent in clear text, and the session cookie should be marked `Secure`, `HttpOnly` and `SameSite`.
+- **Sessions and forms:** The session ID is renewed at login, and every form carries a CSRF token, so another website cannot submit forms on a member's behalf. A deployed site must use HTTPS, so that passwords and session cookies are not sent in clear text (the hosted demo is reachable over HTTPS, but a real site should redirect every HTTP request to it), and the session cookie should be marked `Secure`, `HttpOnly` and `SameSite`.
 - **Access control:** Members can only see and change their own bookings, because the SQL always filters by the logged-in `user_id` (T16). Login errors do not reveal whether a Student ID exists.
 - **Account activation:** Members on the EC list set their own first password, so anyone who knows an unactivated Student ID could claim it first. A real deployment should send a one-time code to the member's university email before the password can be set, and should limit repeated login attempts.
-- **Database account and backups:** The demo connects to MySQL as `root`. In production the site should use an account with only the permissions it needs. Backups should be encrypted, access to them restricted, and restoring from them tested.
+- **Database account and backups:** The local copy connects to MySQL as `root`; the hosted demo uses the account the host created for this one database, and its password is kept only in `config.php` on the server, never in the code archive. In production the site should use an account with only the permissions it needs (`SELECT`, `INSERT` and `UPDATE` on these four tables). Backups should be encrypted, access to them restricted, and restoring from them tested.
 
 ### Legal and ethical considerations
 - **Law:** In the UK, the UK GDPR and the Data Protection Act 2018 apply. EC, or the university, would be the data controller and would need a lawful basis for processing (Article 6); legitimate interests in organising volunteers, or consent, would be the likely choices. Because I developed the site in Vietnam (its server time is +07:00), I also note that if EC operated there, the Law on Personal Data Protection (Law No. 91/2025/QH15), in force since 1 January 2026 and building on Decree 13/2023/NĐ-CP, would set similar duties, including consent and telling members how their data is processed.

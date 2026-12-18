@@ -61,7 +61,7 @@ Files
 
 Online demo
 -----------
-http://eventclubofbuv.infinityfree.io  (same demo data; log in as DEMO001 / Demo@2026)
+https://eventclubofbuv.infinityfree.io  (same demo data; log in as DEMO001 / Demo@2026)
 
 Tests
 -----
