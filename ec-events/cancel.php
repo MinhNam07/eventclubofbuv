@@ -5,7 +5,6 @@ $is_post  = $_SERVER['REQUEST_METHOD'] === 'POST';
 $pdo      = db();
 $event_id = filter_input($is_post ? INPUT_POST : INPUT_GET, 'event_id', FILTER_VALIDATE_INT);
 
-// Only this member's own confirmed, not-yet-started shifts of this event can be withdrawn.
 $stmt = $pdo->prepare("SELECT s.shift_id, s.start_at, s.end_at, e.title,
                               (SELECT MIN(x.start_at) FROM shifts x WHERE x.event_id = s.event_id AND x.start_at > NOW()) AS event_start,
                               (SELECT MAX(x.end_at) FROM shifts x WHERE x.event_id = s.event_id AND x.start_at > NOW()) AS event_end
@@ -27,9 +26,9 @@ if (!$held) {
 $first = reset($held);
 
 $error   = '';
-$reason_invalid = false;   // only the reason errors mark the textarea invalid
+$reason_invalid = false;
 $reason  = '';
-$ticked  = array_keys($held);   // GET: everything ticked, or only the shift_id from My bookings
+$ticked  = array_keys($held);
 
 if ($is_post) {
     check_csrf();

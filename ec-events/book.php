@@ -11,7 +11,6 @@ $event_id = filter_input(INPUT_POST, 'event_id', FILTER_VALIDATE_INT);
 $confirm  = ($_POST['confirm_anyway'] ?? '') === '1';
 $raw_ids  = (array) ($_POST['shift_ids'] ?? []);
 
-// 1. The event must exist, and at least one shift must be ticked.
 $stmt = $pdo->prepare('SELECT event_id, title FROM events WHERE event_id = ?');
 $stmt->execute([$event_id ?: 0]);
 $event = $stmt->fetch();
@@ -26,7 +25,6 @@ if (!$raw_ids) {
     redirect($back);
 }
 
-// 2. Every id must be a whole number and an unstarted shift of this event; otherwise write nothing.
 $shift_ids = [];
 foreach ($raw_ids as $raw) {
     $id = is_scalar($raw) ? filter_var($raw, FILTER_VALIDATE_INT) : false;
@@ -49,7 +47,6 @@ if (count($chosen) < count($shift_ids)) {
     redirect('events.php');
 }
 
-// 3. Time clash with the member's other confirmed shifts: warn, but let them go ahead.
 if (!$confirm) {
     $clashes = [];
     $stmt = $pdo->prepare("SELECT e.title, s.start_at, s.end_at
@@ -93,8 +90,6 @@ if (!$confirm) {
     }
 }
 
-// 4. Transaction: lock the chosen shift rows (in id order, so two members cannot deadlock),
-//    then check everything and write all of it or none of it.
 try {
     $pdo->beginTransaction();
 
@@ -104,12 +99,12 @@ try {
     $locked = $stmt->fetchAll();
 
     if (RACE_TEST_DELAY > 0) {
-        sleep(RACE_TEST_DELAY);   // only for test T09
+        sleep(RACE_TEST_DELAY);
     }
 
     $held = [];
     $full = [];
-    $bad  = [];   // shift ids that are held or full, to leave out of the ticked boxes
+    $bad  = [];
     $mine = $pdo->prepare("SELECT status FROM bookings WHERE user_id = ? AND shift_id = ?");
     $cnt  = $pdo->prepare("SELECT COUNT(*) FROM bookings WHERE shift_id = ? AND status = 'confirmed'");
     foreach ($locked as $s) {
@@ -143,7 +138,6 @@ try {
         redirect($back);
     }
 
-    // One row per (member, shift). Registering again after withdrawing reuses that row.
     $ins = $pdo->prepare("INSERT INTO bookings (user_id, shift_id, status, booked_at)
                           VALUES (?, ?, 'confirmed', NOW())
                           ON DUPLICATE KEY UPDATE status = 'confirmed', booked_at = NOW(),

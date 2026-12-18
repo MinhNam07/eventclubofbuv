@@ -1,6 +1,3 @@
--- EC event sign-up website (CSCU9B3)
--- All data below is fake demo data. Demo password for DEMO001-DEMO006: Demo@2026 (DEMO007-DEMO008 have none until activated)
-
 DROP DATABASE IF EXISTS ec_events;
 CREATE DATABASE ec_events CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE ec_events;
@@ -8,7 +5,7 @@ USE ec_events;
 CREATE TABLE users (
   user_id       INT AUTO_INCREMENT PRIMARY KEY,
   student_id    VARCHAR(20)  NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NULL,     -- NULL = listed member who has not set a password yet
+  password_hash VARCHAR(255) NULL,
   full_name     VARCHAR(100) NOT NULL,
   department    VARCHAR(50)  NOT NULL
 ) ENGINE=InnoDB;
@@ -46,7 +43,6 @@ CREATE TABLE bookings (
   INDEX idx_shift_status (shift_id, status)
 ) ENGINE=InnoDB;
 
--- 8 demo members (Student ID is the username): 6 active, 2 not yet activated
 INSERT INTO users (user_id, student_id, password_hash, full_name, department) VALUES
 (1, 'DEMO001', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member One',   'Operations'),
 (2, 'DEMO002', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Two',   'Media'),
@@ -54,11 +50,9 @@ INSERT INTO users (user_id, student_id, password_hash, full_name, department) VA
 (4, 'DEMO004', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Four',  'PR'),
 (5, 'DEMO005', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Five',  'HR'),
 (6, 'DEMO006', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Six',   'Operations'),
--- not yet activated: password set via activate.php
 (7, 'DEMO007', NULL, 'Demo Member Seven', 'Media'),
 (8, 'DEMO008', NULL, 'Demo Member Eight', 'Logistics');
 
--- 5 events, each chosen for a test case
 INSERT INTO events (event_id, title, description, location, posted_at) VALUES
 (1, 'Welcome Fair Crew',
     'Help set up club stalls, greet new students and hand out leaflets at the Welcome Fair.',
@@ -76,7 +70,6 @@ INSERT INTO events (event_id, title, description, location, posted_at) VALUES
     'Decorate the venue, arrange tables and test sound and lighting before the Year-End Gala.',
     'Rooftop', '2026-11-28 09:00:00');
 
--- Shifts: event 1 has two, event 4 has two, event 5 has two, events 2 and 3 have one
 INSERT INTO shifts (shift_id, event_id, start_at, end_at, capacity) VALUES
 (1, 1, '2027-03-06 08:00:00', '2027-03-06 12:00:00', 5),
 (2, 1, '2027-03-06 12:00:00', '2027-03-06 17:00:00', 5),
@@ -87,7 +80,6 @@ INSERT INTO shifts (shift_id, event_id, start_at, end_at, capacity) VALUES
 (7, 5, '2027-04-03 14:00:00', '2027-04-03 17:00:00', 3),
 (8, 5, '2027-04-03 17:00:00', '2027-04-03 20:00:00', 3);
 
--- Existing bookings: shift 4 (event 3) is full (DEMO001 + DEMO002); DEMO005 cancelled it earlier
 INSERT INTO bookings (user_id, shift_id, status, booked_at, cancelled_at, cancel_reason, is_late) VALUES
 (1, 4, 'confirmed', '2026-11-25 10:15:00', NULL, NULL, 0),
 (2, 4, 'confirmed', '2026-11-25 11:40:00', NULL, NULL, 0),

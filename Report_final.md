@@ -108,7 +108,7 @@ $user = $stmt->fetch();
 // ...
 if ($user && $user['password_hash'] !== null
         && password_verify($password, $user['password_hash'])) {
-    session_regenerate_id(true);   // new session id (prevents session fixation)
+    session_regenerate_id(true);
     $_SESSION['user_id']   = (int) $user['user_id'];
     // ...
 ```

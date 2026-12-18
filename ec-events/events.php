@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
 
-// Events with an unstarted shift that has a free place, or where this member holds an unstarted shift.
 $sql = "SELECT e.event_id, e.title, e.description, e.location,
                MIN(s.start_at) AS first_start, MAX(s.end_at) AS last_end,
                SUM(s.capacity - (SELECT COUNT(*) FROM bookings b

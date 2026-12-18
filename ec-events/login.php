@@ -17,14 +17,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$student_id]);
     $user = $stmt->fetch();
 
-    // A listed member without a password (not activated yet) cannot log in.
     if ($user && $user['password_hash'] !== null && password_verify($password, $user['password_hash'])) {
-        session_regenerate_id(true);   // new session id after login (prevents session fixation)
+        session_regenerate_id(true);
         $_SESSION['user_id']   = (int) $user['user_id'];
         $_SESSION['full_name'] = $user['full_name'];
         redirect('events.php');
     }
-    // Same message whether the ID or the password was wrong.
     $error = 'Incorrect Student ID or password.';
 }
 
@@ -47,7 +45,7 @@ if ($error !== '') {
   <p><button type="submit">Log in</button></p>
 </form>
 <p>First time? <a href="activate.php">Set your password</a></p>
-<?php if (is_file(__DIR__ . '/demo_note.php')): // only on the hosted demo copy ?>
+<?php if (is_file(__DIR__ . '/demo_note.php')):?>
 <h2>Demo accounts</h2>
 <p>Log in with Student ID <strong>DEMO001</strong> and password <strong>Demo@2026</strong>.
 DEMO002 to DEMO006 use the same password. DEMO007 and DEMO008 have not set a password yet:
