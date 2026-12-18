@@ -3,3 +3,7 @@ RP1/
 *.docx
 .DS_Store
 .superpowers/
+report_build/node_modules/
+Nop_bai/
+~$*
+*.tmp.docx

@@ -46,7 +46,7 @@ CREATE TABLE bookings (
   INDEX idx_shift_status (shift_id, status)
 ) ENGINE=InnoDB;
 
--- 6 demo members (Student ID is the username)
+-- 8 demo members (Student ID is the username): 6 active, 2 not yet activated
 INSERT INTO users (user_id, student_id, password_hash, full_name, department) VALUES
 (1, 'DEMO001', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member One',   'Operations'),
 (2, 'DEMO002', '$2y$12$43T1i.2ZQRQwzcnIm7AB/up7zOOMVuMZ7zgZ.MRoXXPU6G0TXeutK', 'Demo Member Two',   'Media'),

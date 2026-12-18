@@ -18,7 +18,7 @@ if (!$bookings) {
 } else {
     ?>
 <table border="1" cellpadding="6">
-  <tr><th>Event</th><th>Shift</th><th>Where</th><th>Cancellation</th></tr>
+  <tr><th>Event</th><th>Shift</th><th>Where</th><th>Withdraw</th></tr>
   <?php foreach ($bookings as $b): ?>
   <tr>
     <td><?= e($b['title']) ?></td>
@@ -26,7 +26,7 @@ if (!$bookings) {
     <td><?= e($b['location']) ?></td>
     <td>
       <?php if (has_started($b['start_at'])): ?>
-        Shift has started; it can no longer be cancelled.
+        Shift has started; it can no longer be withdrawn.
       <?php else: ?>
         <a href="cancel.php?event_id=<?= (int) $b['event_id'] ?>&amp;shift_id=<?= (int) $b['shift_id'] ?>" aria-label="Withdraw from <?= e($b['title']) ?>, <?= e(format_shift($b['start_at'], $b['end_at'])) ?>">Withdraw</a><br>
         <small>Withdraw before <?= e(late_deadline($b['start_at'])->format('H:i \o\n j M Y')) ?>

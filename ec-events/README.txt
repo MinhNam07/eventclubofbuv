@@ -59,6 +59,8 @@ Files
   cancel.php       withdraw from chosen shifts with a required reason (late flag after 21:00 the day before)
   database.sql     schema + demo data
 
-Online demo
------------
-(link here if deployed)
+Tests
+-----
+tests/run_tests.sh (in the zip, next to this folder) re-imports database.sql and runs
+test cases T01-T31 against http://localhost:8000 with curl. The HTML responses from
+the last run are in tests/evidence.

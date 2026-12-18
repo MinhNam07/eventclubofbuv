@@ -46,6 +46,7 @@ show_flash();
   <strong>When:</strong> <?= e(format_when($shifts[0]['start_at'], max(array_column($shifts, 'end_at')))) ?><br>
   <strong>Where:</strong> <?= e($ev['location']) ?>
 </p>
+<p><?= e($ev['description']) ?></p>
 <?php if ($held): ?>
 <p>You're registered for: <?= e(implode(', ', $held)) ?></p>
 <?php endif; ?>
@@ -66,7 +67,7 @@ show_flash();
 <?php else:
     $checked = in_array($sid, $ticked, true) || $single_open; ?>
       <input type="checkbox" id="shift-<?= $sid ?>" name="shift_ids[]" value="<?= $sid ?>"<?= $checked ? ' checked' : '' ?>>
-      <label for="shift-<?= $sid ?>"><?= e($range) ?> — <?= e(places_label($left, false)) ?></label>
+      <label for="shift-<?= $sid ?>"><?= e($range) ?> — <?= e(places_label($left)) ?></label>
 <?php endif; ?>
     </div>
 <?php endforeach; ?>
@@ -77,7 +78,6 @@ show_flash();
   <button type="submit">Register for selected shifts</button>
 <?php endif; ?>
 </form>
-<p><?= e($ev['description']) ?></p>
 <p><a href="events.php">Back to events</a><?php if ($held): ?> | <a href="cancel.php?event_id=<?= (int) $id ?>">Withdraw</a><?php endif; ?></p>
 <?php
 page_footer();

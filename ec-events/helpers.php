@@ -80,10 +80,11 @@ function format_shift(string $start, string $end): string
     return format_when($start, $end);
 }
 
-// "8 shift places left" for events with several shifts, "3 places left" otherwise.
-function places_label(int $n, bool $multi): string
+// "8 places left across 2 shifts" for events with several upcoming shifts, "3 places left" otherwise.
+function places_label(int $n, int $shifts = 1): string
 {
-    return $n . ($multi ? ' shift ' : ' ') . ($n === 1 ? 'place' : 'places') . ' left';
+    $label = $n . ($n === 1 ? ' place' : ' places') . ' left';
+    return $shifts > 1 ? $label . ' across ' . $shifts . ' shifts' : $label;
 }
 
 // Remember which shifts were ticked so the details page can tick them again once.

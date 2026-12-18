@@ -6,7 +6,7 @@ $sql = "SELECT e.event_id, e.title, e.description, e.location,
                MIN(s.start_at) AS first_start, MAX(s.end_at) AS last_end,
                SUM(s.capacity - (SELECT COUNT(*) FROM bookings b
                                  WHERE b.shift_id = s.shift_id AND b.status = 'confirmed')) AS places_left,
-               (SELECT COUNT(*) FROM shifts s2 WHERE s2.event_id = e.event_id) AS shift_count,
+               COUNT(s.shift_id) AS shift_count,
                SUM(EXISTS (SELECT 1 FROM bookings b
                            WHERE b.shift_id = s.shift_id AND b.user_id = ? AND b.status = 'confirmed')) AS my_shifts,
                e.posted_at
@@ -30,14 +30,14 @@ foreach ($events as $ev) {
     $left  = (int) $ev['places_left'];
     $mine  = (int) $ev['my_shifts'];
     $id    = (int) $ev['event_id'];
-    $multi = (int) $ev['shift_count'] > 1;
+    $count = (int) $ev['shift_count'];
     ?>
 <section>
   <h2><?= e($ev['title']) ?></h2>
   <p>
     <strong>When:</strong> <?= e(format_when($ev['first_start'], $ev['last_end'])) ?><br>
     <strong>Where:</strong> <?= e($ev['location']) ?><br>
-    <strong><?= e(places_label($left, $multi)) ?></strong>
+    <strong><?= e(places_label($left, $count)) ?></strong>
   </p>
   <p><?= e($ev['description']) ?></p>
   <?php if ($mine > 0): ?>
