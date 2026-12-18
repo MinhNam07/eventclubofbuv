@@ -1,4 +1,4 @@
-EC Event Sign-up Website (CSCU9B3)
+EC Shift Sign-up Website (CSCU9B3)
 ==================================
 
 Plain HTML + PHP + MySQL. No CSS or JavaScript. All data is fake demo data.
@@ -49,7 +49,9 @@ Files
   db.php           PDO connection
   helpers.php      escaping, CSRF token, flash messages, page header/footer
   auth.php         redirects to login.php if not logged in
-  login.php        log in with Student ID + password
+  index.php        sends the visitor to login.php or events.php
+  login.php        log in with Student ID + password (shows the demo accounts
+                   only on the online demo, where a file demo_note.php exists)
   activate.php     first-time password for listed members who have none yet
   logout.php       log out
   events.php       upcoming events with places left, View details / Registered + Withdraw
